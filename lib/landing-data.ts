@@ -1,8 +1,11 @@
-export type ProductStatus = 'In Beta' | 'In Development' | 'Planning';
+import { GEMFORT_GOOGLE_PLAY, type GooglePlayListing } from './app-stores';
+
+export type ProductStatus = 'Available' | 'In Beta' | 'In Development' | 'Planning';
 
 // What each status means, shown wherever a product status appears so a
 // planned or in-progress product is never read as a finished release.
 export const PRODUCT_STATUS_NOTES: Record<ProductStatus, string> = {
+  Available: 'Released and available to download.',
   'In Beta': 'In beta testing. Features are still being refined.',
   'In Development':
     'Being built now. This describes the product in progress, not a finished release.',
@@ -20,6 +23,8 @@ export type LandingProduct = {
   features: string[];
   imageUrl: string;
   imageAlt: string;
+  /** Set once the app is live on Google Play. */
+  googlePlay?: GooglePlayListing;
   legal?: {
     privacyPolicyUrl?: string | null;
     termsUrl?: string | null;
@@ -61,19 +66,20 @@ export const LANDING_PRODUCTS: LandingProduct[] = [
     id: 'gemfort',
     href: '/gemfort',
     title: 'GemFort',
-    status: 'In Development',
+    status: 'Available',
     description:
-      'Secure B2B network and Workspace for gem traders - discovery, trading, and market insights in one place.',
+      'The gem trade app for gemstone traders and lapidaries: find verified dealers and cutters, and keep every stone, approval, cheque and payment in one record. Free on Google Play.',
     demonstrates:
-      'A B2B network with private business records: inventory, certificates, receivables and payables, and verification signals.',
+      'A released Android app with a B2B network and private business records: inventory, certificates, receivables and payables, and verification signals.',
     features: [
-      'B2B Gem trading',
-      'Workspace',
-      'Verification',
-      'Market insights',
+      'Gem trading network',
+      'Verified dealers and cutters',
+      'Stone and approval records',
+      'Cheques and payments',
     ],
     imageUrl: '/gemfort-logo.png',
     imageAlt: 'GemFort logo',
+    googlePlay: GEMFORT_GOOGLE_PLAY,
     legal: {
       privacyPolicyUrl: '/gemfort/privacy-policy',
       termsUrl: '/gemfort/terms-and-conditions',

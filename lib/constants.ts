@@ -29,7 +29,7 @@ export const SOCIAL_LINKS = [
 
 // Update when page content changes. A lastmod that changes on every request
 // is ignored by search engines, so keep these dates honest.
-export const CONTENT_UPDATED = new Date('2026-10-20');
+export const CONTENT_UPDATED = new Date('2026-12-08');
 export const LEGAL_UPDATED = new Date('2026-10-07');
 export const PRIVACY_UPDATED = new Date('2026-10-25')
 

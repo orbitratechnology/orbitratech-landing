@@ -81,7 +81,7 @@ export const HOME_FAQS = [
   {
     question: 'What is the difference between your client work and your products?',
     answer:
-      'Client work, such as Event Hero and OncsCare, is built for a client and their business. Callnet, Worknet, GemFort, and Hermade are Orbitra’s own products, at stages from planning to beta, and each one is labelled with its current status.',
+      'Client work, such as Event Hero and OncsCare, is built for a client and their business. Callnet, Worknet, GemFort, and Hermade are Orbitra’s own products, at stages from planning to release, and each one is labelled with its current status. GemFort is live on Google Play.',
   },
 ] as const;
 

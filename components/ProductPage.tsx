@@ -25,10 +25,11 @@ import Link from 'next/link';
 import type { ProductDetails, ProductIcon } from '@/lib/product-data';
 import { PRODUCT_DETAILS } from '@/lib/product-data';
 import { PRODUCT_STATUS_NOTES } from '@/lib/landing-data';
-import { SITE_URL } from '@/lib/constants';
+import { LEGAL_NAME, SITE_URL } from '@/lib/constants';
 import Footer from './Footer';
 import { ScrollReveal } from './motion/ScrollReveal';
 import { BeamCard } from './ui/beam-card';
+import { GooglePlayBadge } from './ui/google-play-badge';
 
 const ICONS: Record<ProductIcon, LucideIcon> = {
   briefcase: BriefcaseBusiness,
@@ -51,36 +52,133 @@ const ICONS: Record<ProductIcon, LucideIcon> = {
 };
 
 function ProductIconVisual({ product }: { product: ProductDetails }) {
+  const play = product.googlePlay;
+
   return (
-    <div className='relative mx-auto flex min-h-[22rem] w-full max-w-[28rem] items-center justify-center rounded-[1.25rem] border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-10 shadow-[0_24px_56px_var(--color-shadow-soft)]'>
+    <div className='relative mx-auto flex min-h-[22rem] w-full max-w-[28rem] flex-col items-center justify-center gap-8 rounded-[1.25rem] border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-10 shadow-[0_24px_56px_var(--color-shadow-soft)]'>
       <Image
         src={product.imageUrl}
         alt={product.imageAlt}
         width={240}
         height={240}
+        priority
         className='size-48 object-contain drop-shadow-[0_20px_28px_var(--color-shadow)] sm:size-56'
       />
+      {play ? (
+        <dl className='grid w-full grid-cols-3 gap-2 text-center'>
+          {[
+            ['Price', 'Free'],
+            ['Category', play.category],
+            ['Platform', 'Android'],
+          ].map(([term, value]) => (
+            <div key={term} className='rounded-xl bg-[var(--color-paper-3)] px-2 py-3'>
+              <dt className='text-xs text-[var(--color-ink-muted)]'>{term}</dt>
+              <dd className='mt-1 text-sm font-semibold text-[var(--color-ink)]'>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
     </div>
   );
 }
 
-function ProductSchema({ product }: { product: ProductDetails }) {
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: product.title,
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'iOS, Android',
-    description: product.description,
-    url: `${SITE_URL}${product.path}`,
-    creator: { '@id': `${SITE_URL}/#organization` },
-  };
-
+function JsonLd({ data }: { data: object }) {
   return (
     <script
       type='application/ld+json'
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
     />
+  );
+}
+
+/**
+ * SoftwareApplication data for every product. A product live on Google Play
+ * is described as a MobileApplication linked to its store listing, so search
+ * engines can connect this page, the Play listing and Orbitra as publisher.
+ * No rating is published here: the page shows none, and Google Play does not
+ * list one yet.
+ */
+export function ProductSchema({ product }: { product: ProductDetails }) {
+  const pageUrl = `${SITE_URL}${product.path}`;
+  const org = { '@id': `${SITE_URL}/#organization` };
+  const play = product.googlePlay;
+
+  const app = play
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'MobileApplication',
+        '@id': `${pageUrl}#app`,
+        name: product.title,
+        alternateName: `${product.title} app`,
+        description: product.description,
+        abstract: play.storeDescription,
+        url: pageUrl,
+        mainEntityOfPage: pageUrl,
+        image: [`${SITE_URL}${product.imageUrl}`, play.iconUrl],
+        operatingSystem: 'ANDROID',
+        applicationCategory: play.schemaCategory,
+        applicationSubCategory: 'Gem trading',
+        contentRating: play.contentRating,
+        inLanguage: 'en',
+        installUrl: play.url,
+        downloadUrl: play.url,
+        sameAs: [play.url],
+        identifier: {
+          '@type': 'PropertyValue',
+          propertyID: 'Android package name',
+          value: play.packageId,
+        },
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+          availability: 'https://schema.org/InStock',
+          url: play.url,
+        },
+        audience: { '@type': 'BusinessAudience', audienceType: product.audience },
+        author: org,
+        publisher: { ...org, name: LEGAL_NAME },
+        creator: org,
+      }
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: product.title,
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'iOS, Android',
+        description: product.description,
+        url: pageUrl,
+        creator: org,
+      };
+
+  const breadcrumbs = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Products', item: `${SITE_URL}/#products` },
+      { '@type': 'ListItem', position: 3, name: product.title, item: pageUrl },
+    ],
+  };
+
+  const faq = product.faqs?.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: product.faqs.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: { '@type': 'Answer', text: item.answer },
+        })),
+      }
+    : null;
+
+  return (
+    <>
+      <JsonLd data={app} />
+      <JsonLd data={breadcrumbs} />
+      {faq ? <JsonLd data={faq} /> : null}
+    </>
   );
 }
 
@@ -101,7 +199,7 @@ export default function ProductPage({ product }: { product: ProductDetails }) {
             <span>Home</span>
           </Link>
           <span className='rounded-full border border-[var(--color-accent)]/25 bg-[var(--color-accent-muted)] px-3 py-1 text-xs font-semibold text-[var(--color-accent-strong)]'>
-            {product.status}
+            {product.googlePlay ? 'Available on Google Play' : product.status}
           </span>
         </div>
       </header>
@@ -122,27 +220,40 @@ export default function ProductPage({ product }: { product: ProductDetails }) {
                 </p>
                 <p className='mt-5 max-w-2xl border-l-2 border-[var(--color-accent)] pl-4 text-[length:var(--text-sm)] leading-relaxed text-[var(--color-ink-muted)]'>
                   <strong className='font-semibold text-[var(--color-ink)]'>
-                    {product.status}.
+                    {product.googlePlay ? 'Available on Google Play.' : `${product.status}.`}
                   </strong>{' '}
-                  {PRODUCT_STATUS_NOTES[product.status]} {product.title} is an
-                  Orbitra Tech product, not a client project.
+                  {product.googlePlay
+                    ? 'Free to download for Android.'
+                    : PRODUCT_STATUS_NOTES[product.status]}{' '}
+                  {product.title} is an Orbitra Tech product, not a client
+                  project.
                 </p>
 
-                <div className='mt-8 flex flex-col gap-3 sm:flex-row'>
+                <div className='mt-8 flex flex-col gap-3 sm:flex-row sm:items-center'>
+                  {product.googlePlay ? (
+                    <GooglePlayBadge
+                      href={product.googlePlay.downloadUrl}
+                      appName={product.title}
+                      size='lg'
+                      className='self-start'
+                    />
+                  ) : null}
                   <Link
                     href='#inside'
-                    className='btn-cta btn-cta-lg btn-brand group gap-2'>
+                    className={`btn-cta btn-cta-lg group gap-2 ${product.googlePlay ? 'btn-outline' : 'btn-brand'}`}>
                     {product.ctaLabel}
                     <ArrowRight
                       className='size-4 transition-transform duration-[var(--dur-base)] group-hover:translate-x-0.5'
                       aria-hidden
                     />
                   </Link>
-                  <Link
-                    href='/#contact'
-                    className='btn-cta btn-cta-lg btn-outline'>
-                    Talk to Orbitra
-                  </Link>
+                  {product.googlePlay ? null : (
+                    <Link
+                      href='/#contact'
+                      className='btn-cta btn-cta-lg btn-outline'>
+                      Talk to Orbitra
+                    </Link>
+                  )}
                 </div>
 
               </div>
@@ -276,6 +387,77 @@ export default function ProductPage({ product }: { product: ProductDetails }) {
           </div>
         </section>
 
+        {product.googlePlay ? (
+          <section
+            id='download'
+            aria-labelledby='download-heading'
+            className='scroll-mt-8 border-t border-[var(--color-rule)] bg-[var(--color-paper-2)] py-20 md:py-28'>
+            <div className='container mx-auto grid max-w-7xl items-center gap-10 px-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-16'>
+              <ScrollReveal>
+                <h2
+                  id='download-heading'
+                  className='font-[family-name:var(--font-display)] text-[length:var(--text-3xl)] font-bold tracking-tight text-[var(--color-ink)] md:text-[length:var(--text-display-s)]'>
+                  Get {product.title} on Google Play
+                </h2>
+                <p className='mt-5 max-w-2xl text-[length:var(--text-lg)] leading-relaxed text-[var(--color-ink-muted)]'>
+                  {product.googlePlay.storeDescription}
+                </p>
+                <GooglePlayBadge
+                  href={product.googlePlay.downloadUrl}
+                  appName={product.title}
+                  size='lg'
+                  className='mt-8'
+                />
+              </ScrollReveal>
+              <ScrollReveal delay={0.1}>
+                <dl className='grid grid-cols-2 gap-3'>
+                  {[
+                    ['Price', 'Free'],
+                    ['Platform', 'Android'],
+                    ['Category', product.googlePlay.category],
+                    ['Content rating', product.googlePlay.contentRating],
+                    ['Developer', LEGAL_NAME],
+                    ['Package', product.googlePlay.packageId],
+                  ].map(([term, value]) => (
+                    <div
+                      key={term}
+                      className='rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper)] p-5'>
+                      <dt className='text-sm text-[var(--color-ink-muted)]'>{term}</dt>
+                      <dd className='mt-1 break-words font-semibold text-[var(--color-ink)]'>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </ScrollReveal>
+            </div>
+          </section>
+        ) : null}
+
+        {product.faqs?.length ? (
+          <section
+            aria-labelledby='faq-heading'
+            className='border-t border-[var(--color-rule)] py-20 md:py-28'>
+            <div className='container mx-auto max-w-4xl px-6'>
+              <h2
+                id='faq-heading'
+                className='font-[family-name:var(--font-display)] text-[length:var(--text-3xl)] font-bold tracking-tight text-[var(--color-ink)]'>
+                {product.title} questions
+              </h2>
+              <dl className='mt-8 divide-y divide-[var(--color-rule)] border-y border-[var(--color-rule)]'>
+                {product.faqs.map((item) => (
+                  <div key={item.question} className='py-6'>
+                    <dt className='font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--color-ink)]'>
+                      {item.question}
+                    </dt>
+                    <dd className='mt-2 leading-relaxed text-[var(--color-ink-muted)]'>
+                      {item.answer}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </section>
+        ) : null}
+
         <section className='border-t border-[var(--color-rule)] bg-[var(--color-ink)] py-20 text-[var(--color-paper)] md:py-28'>
           <div className='container mx-auto max-w-7xl px-6 text-center'>
             <ScrollReveal>
@@ -289,9 +471,16 @@ export default function ProductPage({ product }: { product: ProductDetails }) {
                 {product.closingBody}
               </p>
               <div className='mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row'>
+                {product.googlePlay ? (
+                  <GooglePlayBadge
+                    href={product.googlePlay.downloadUrl}
+                    appName={product.title}
+                    size='lg'
+                  />
+                ) : null}
                 <Link
                   href='/#contact'
-                  className='btn-cta btn-cta-lg btn-brand'>
+                  className={`btn-cta btn-cta-lg ${product.googlePlay ? 'btn-inverse' : 'btn-brand'}`}>
                   Talk to Orbitra
                 </Link>
                 <Link

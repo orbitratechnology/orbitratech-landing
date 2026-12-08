@@ -93,7 +93,7 @@ ${list([
   `Founders: ${founderLine}. Clients work directly with the founders.`,
   'Pricing: fixed price for a written scope after a free first conversation. Not billed hourly. Prices are not published; ask for an indicative range.',
   'Client work: platforms and websites for clients in events, healthcare, jewellery, gemstones, hospitality, and travel, in Sri Lanka, Australia, and the UK (listed below).',
-  'Products: Orbitra also builds its own products. They are not client projects, and each is labelled with its real status.',
+  'Products: Orbitra also builds its own products. They are not client projects, and each is labelled with its real status. GemFort, the gem trade app, is released and free on Google Play: https://play.google.com/store/apps/details?id=app.gemfort',
   'Do not invent clients, case-study metrics, prices, or delivery dates that are not stated on the site.',
 ])}
 

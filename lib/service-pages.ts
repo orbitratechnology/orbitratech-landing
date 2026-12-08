@@ -315,7 +315,7 @@ export const SERVICE_PAGES: ServicePageData[] = [
       'Rollout phases, training, and support',
     ],
     evidence: {
-      body: 'Custom platforms we have built for clients in healthcare and events, plus GemFort, an Orbitra product in development that replaces notebooks, spreadsheets, and scattered messages with one private workspace for gem businesses.',
+      body: 'Custom platforms we have built for clients in healthcare and events, plus GemFort, an Orbitra product now live on Google Play that replaces notebooks, spreadsheets, and scattered messages with one private workspace for gem businesses.',
       clientProjectIds: ['oncscare', 'event-hero'],
       productIds: ['gemfort'],
     },

@@ -978,3 +978,170 @@ h4 {
     text-wrap: pretty;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* GemFort landing (/gemfort): the app's own look from its store       */
+/* graphics. Obsidian ground, steel type, sapphire light, with ruby,   */
+/* emerald and padparadscha as supporting jewel tones.                 */
+/* ------------------------------------------------------------------ */
+
+.gemfort-theme {
+  --gf-ground: oklch(13.5% 0.012 265);
+  --gf-ground-2: oklch(17% 0.016 265);
+  --gf-surface: oklch(20% 0.02 265);
+  --gf-surface-2: oklch(24% 0.024 265);
+  --gf-line: oklch(100% 0 0 / 0.09);
+  --gf-line-strong: oklch(100% 0 0 / 0.16);
+  --gf-ink: oklch(97% 0.005 260);
+  --gf-ink-muted: oklch(80% 0.015 260);
+  --gf-ink-subtle: oklch(66% 0.02 260);
+  --gf-steel: oklch(86% 0.012 255);
+  --gf-sapphire: oklch(62% 0.2 262);
+  --gf-sapphire-deep: oklch(42% 0.2 264);
+  --gf-sapphire-glow: oklch(55% 0.24 264 / 0.55);
+  --gf-ruby: oklch(58% 0.22 18);
+  --gf-ruby-glow: oklch(52% 0.23 15 / 0.45);
+  --gf-emerald: oklch(70% 0.17 160);
+  --gf-emerald-glow: oklch(60% 0.16 160 / 0.4);
+  --gf-padparadscha: oklch(78% 0.13 45);
+
+  background: var(--gf-ground);
+  color: var(--gf-ink);
+  color-scheme: dark;
+}
+
+.gemfort-theme ::selection {
+  background: var(--gf-sapphire-deep);
+  color: var(--gf-ink);
+}
+
+.gf-eyebrow-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--gf-line-strong);
+  background: oklch(100% 0 0 / 0.04);
+  padding: 0.375rem 0.875rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--gf-steel);
+}
+
+/* Steel-to-white headline, like the brushed metal of the logo. */
+.gf-metal-text {
+  background-image: linear-gradient(180deg, oklch(99% 0 0) 0%, oklch(86% 0.012 255) 62%, oklch(70% 0.02 258) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gf-sapphire-text {
+  background-image: linear-gradient(100deg, oklch(78% 0.13 250) 0%, var(--gf-sapphire) 45%, oklch(70% 0.16 280) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Soft jewel-coloured light behind sections, as in the store graphics. */
+.gf-glow {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  pointer-events: none;
+}
+
+.gf-card {
+  position: relative;
+  border-radius: 1.5rem;
+  border: 1px solid var(--gf-line);
+  background: linear-gradient(180deg, oklch(100% 0 0 / 0.05), oklch(100% 0 0 / 0.015));
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out);
+}
+
+.gf-card:hover {
+  border-color: oklch(62% 0.2 262 / 0.45);
+  transform: translateY(-3px);
+}
+
+.gf-screen {
+  border-radius: 1.75rem;
+  border: 1px solid var(--gf-line-strong);
+  box-shadow:
+    0 30px 80px -20px oklch(0% 0 0 / 0.8),
+    0 0 0 1px oklch(100% 0 0 / 0.04) inset;
+}
+
+.gf-btn-ghost {
+  border: 1px solid var(--gf-line-strong);
+  background: oklch(100% 0 0 / 0.04);
+  color: var(--gf-ink);
+}
+
+.gf-btn-ghost:hover {
+  border-color: oklch(62% 0.2 262 / 0.6);
+  background: oklch(62% 0.2 262 / 0.12);
+}
+
+.gf-details summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gf-drift {
+    animation: gf-drift 18s var(--ease-in-out) infinite alternate;
+  }
+
+  .gf-drift-slow {
+    animation: gf-drift 26s var(--ease-in-out) infinite alternate-reverse;
+  }
+
+  .gf-float {
+    animation: gf-float 7s var(--ease-in-out) infinite;
+  }
+
+  .gf-float-delay {
+    animation: gf-float 8s var(--ease-in-out) 1.2s infinite;
+  }
+
+  .gf-gem-spin {
+    animation: gf-spin 40s linear infinite;
+    transform-origin: center;
+  }
+
+  .gf-gem-shine {
+    animation: gf-shine 5.5s var(--ease-in-out) infinite;
+  }
+
+  .gf-twinkle {
+    animation: gf-twinkle 3.2s var(--ease-in-out) infinite;
+  }
+}
+
+@keyframes gf-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(6%, -8%, 0) scale(1.15); }
+}
+
+@keyframes gf-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+@keyframes gf-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes gf-shine {
+  0%, 55% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+  65% { opacity: 0.9; }
+  85%, 100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+}
+
+@keyframes gf-twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.6); }
+  50% { opacity: 1; transform: scale(1); }
+}
