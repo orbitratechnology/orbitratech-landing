@@ -345,6 +345,22 @@ body {
   }
 }
 
+/* Border beam (components/ui/border-beam.tsx): a light that loops around a
+ * card's border along its offset-path. CSS only; still for reduced motion. */
+.border-beam {
+  offset-distance: var(--beam-from, 0%);
+  animation: border-beam 6s linear infinite;
+}
+
+@keyframes border-beam {
+  from { offset-distance: var(--beam-from, 0%); }
+  to { offset-distance: var(--beam-to, 100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .border-beam { animation: none; }
+}
+
 /* Reading progress bar (components/ui/scroll-progress.tsx). Decorative, so it
  * only exists where scroll timelines are supported and motion is welcome. */
 .scroll-progress {
@@ -377,14 +393,21 @@ body {
   }
 }
 
-/* Scroll reveal (components/motion/ScrollReveal.tsx): fade and lift content in
- * as it enters the viewport, on a view timeline. `--reveal-delay` shifts the
- * start within the entry range to stagger siblings. Content renders normally
- * without view-timeline support or with reduced motion. */
+/* Scroll reveal (components/motion/ScrollReveal.tsx): lift and unmask content
+ * as it enters the viewport, on a view timeline. A clip-path wipe rather than an
+ * opacity fade, so text is never shown semi-transparent (always full contrast).
+ * The negative side insets keep shadows and glows visible during the wipe.
+ * `--reveal-delay` shifts the start within the entry range to stagger
+ * siblings. Content renders normally without view-timeline support or with
+ * reduced motion. */
 @keyframes reveal-in {
   from {
-    opacity: 0;
+    clip-path: inset(0 -50% 100% -50%);
     translate: 0 2rem;
+  }
+  to {
+    clip-path: inset(-50% -50% -50% -50%);
+    translate: 0 0;
   }
 }
 

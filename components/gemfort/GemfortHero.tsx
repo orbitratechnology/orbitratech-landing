@@ -24,10 +24,11 @@ export function GemfortHero({ play }: { play: GooglePlayListing }) {
     () => {
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        // Entrance: copy rises in order; the stage settles from depth.
+        // Entrance: copy rises in order; the stage settles from depth. The copy
+        // moves with transform only, so the server-rendered text paints at once
+        // and never waits on JavaScript (keeps LCP fast).
         gsap.from('[data-hero-line]', {
-          y: 28,
-          opacity: 0,
+          y: 20,
           duration: 0.9,
           ease: 'power3.out',
           stagger: 0.09,
@@ -123,6 +124,7 @@ export function GemfortHero({ play }: { play: GooglePlayListing }) {
                 alt=''
                 width={540}
                 height={960}
+                sizes='(min-width: 640px) 18rem, 52vw'
                 className='gf-screen -rotate-6 opacity-80'
               />
             </div>
@@ -134,7 +136,8 @@ export function GemfortHero({ play }: { play: GooglePlayListing }) {
                 alt=''
                 width={540}
                 height={960}
-                priority
+                sizes='(min-width: 640px) 20rem, 58vw'
+                loading='eager'
                 className='gf-screen rotate-3'
               />
             </div>

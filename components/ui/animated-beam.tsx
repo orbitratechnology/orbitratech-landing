@@ -1,6 +1,5 @@
 'use client'
 
-import { motion } from 'motion/react'
 import { useEffect, useId, useState, type RefObject } from 'react'
 
 import { cn } from '@/lib/utils'
@@ -67,6 +66,16 @@ export function AnimatedBeam({
         y1: ['0%', '0%'],
         y2: ['0%', '0%'],
       }
+
+  // One sweep lasts `duration`; `repeatDelay` is a hold at the end position.
+  const cycle = duration + repeatDelay
+  const sweepEnd = cycle > 0 ? duration / cycle : 1
+  const timing: BeamTiming = {
+    begin: `${delay}s`,
+    dur: `${cycle}s`,
+    repeatCount: Number.isFinite(repeat) ? String(repeat + 1) : 'indefinite',
+    keyTimes: repeatDelay > 0 ? `0;${sweepEnd};1` : '0;1',
+  }
 
   useEffect(() => {
     const updatePath = () => {
@@ -149,39 +158,61 @@ export function AnimatedBeam({
         />
       ) : null}
       <defs>
-        <motion.linearGradient
-          className='transform-gpu'
+        {/* Native SVG (SMIL) animation: no animation library on the client. */}
+        <linearGradient
           id={id}
           gradientUnits='userSpaceOnUse'
-          initial={{
-            x1: '0%',
-            x2: '0%',
-            y1: '0%',
-            y2: '0%',
-          }}
-          animate={
-            animate
-              ? {
-                  x1: gradientCoordinates.x1,
-                  x2: gradientCoordinates.x2,
-                  y1: gradientCoordinates.y1,
-                  y2: gradientCoordinates.y2,
-                }
-              : undefined
-          }
-          transition={{
-            delay,
-            duration,
-            ease: [0.16, 1, 0.3, 1],
-            repeat: animate ? repeat : 0,
-            repeatDelay,
-          }}>
+          x1='0%'
+          x2='0%'
+          y1='0%'
+          y2='0%'>
+          {animate ? (
+            <>
+              <BeamSweep attribute='x1' values={gradientCoordinates.x1} timing={timing} />
+              <BeamSweep attribute='x2' values={gradientCoordinates.x2} timing={timing} />
+            </>
+          ) : null}
           <stop stopColor={gradientStartColor} stopOpacity='0' />
           <stop stopColor={gradientStartColor} />
           <stop offset='32.5%' stopColor={gradientStopColor} />
           <stop offset='100%' stopColor={gradientStopColor} stopOpacity='0' />
-        </motion.linearGradient>
+        </linearGradient>
       </defs>
     </svg>
+  )
+}
+
+type BeamTiming = {
+  begin: string
+  dur: string
+  repeatCount: string
+  keyTimes: string
+}
+
+// Same curve as the previous motion easing: cubic-bezier(0.16, 1, 0.3, 1).
+const EASE_SPLINE = '0.16 1 0.3 1'
+
+function BeamSweep({
+  attribute,
+  values,
+  timing,
+}: {
+  attribute: 'x1' | 'x2'
+  values: string[]
+  timing: BeamTiming
+}) {
+  const [from, to] = values
+  const hold = timing.keyTimes.split(';').length === 3
+  return (
+    <animate
+      attributeName={attribute}
+      values={hold ? `${from};${to};${to}` : `${from};${to}`}
+      keyTimes={timing.keyTimes}
+      calcMode='spline'
+      keySplines={hold ? `${EASE_SPLINE};0 0 1 1` : EASE_SPLINE}
+      begin={timing.begin}
+      dur={timing.dur}
+      repeatCount={timing.repeatCount}
+    />
   )
 }

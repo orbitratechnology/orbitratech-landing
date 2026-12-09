@@ -55,13 +55,13 @@ export default function Nav() {
         <Link href='/' className='flex shrink-0 items-center gap-2.5'>
           <Image
             src='/orbitra_logo.png'
-            alt='Orbitra Tech'
+            alt=''
             width={40}
             height={40}
             className='h-9 w-9 md:h-10 md:w-10'
             loading='eager'
           />
-          <span className='hidden font-[family-name:var(--font-display)] text-sm font-semibold tracking-tight text-[var(--color-ink)] sm:inline'>
+          <span className='sr-only font-[family-name:var(--font-display)] text-sm font-semibold tracking-tight text-[var(--color-ink)] sm:not-sr-only'>
             Orbitra Tech
           </span>
         </Link>

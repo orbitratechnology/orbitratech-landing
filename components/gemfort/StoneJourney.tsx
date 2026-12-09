@@ -25,11 +25,14 @@ export function StoneJourney({ steps }: { steps: ProductJourneyStep[] }) {
         });
         tl.fromTo('[data-route]', { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: 1 }, 0);
         tl.fromTo('[data-route-v]', { scaleY: 0 }, { scaleY: 1, ease: 'none', duration: 1 }, 0);
+        // Only the icon dims before its stop is reached; the step text stays at
+        // full opacity so it is always readable (and passes contrast checks).
         tl.from(
-          '[data-stop]',
-          { opacity: 0.25, scale: 0.85, y: 16, stagger: 0.25, duration: 0.3, ease: 'power2.out' },
+          '[data-stop-icon]',
+          { opacity: 0.25, scale: 0.85, stagger: 0.25, duration: 0.3, ease: 'power2.out' },
           0,
         );
+        tl.from('[data-stop]', { y: 16, stagger: 0.25, duration: 0.3, ease: 'power2.out' }, 0);
       });
       return () => mm.revert();
     },
@@ -56,7 +59,9 @@ export function StoneJourney({ steps }: { steps: ProductJourneyStep[] }) {
               key={step.title}
               data-stop
               className='relative grid grid-cols-[4rem_minmax(0,1fr)] gap-5 md:grid-cols-1 md:justify-items-center md:text-center'>
-              <span className='relative z-10 flex size-16 items-center justify-center rounded-2xl border border-[var(--gf-line-strong)] bg-[var(--gf-surface)] text-[var(--gf-steel)] shadow-[0_0_40px_-8px_var(--gf-sapphire-glow)]'>
+              <span
+                data-stop-icon
+                className='relative z-10 flex size-16 items-center justify-center rounded-2xl border border-[var(--gf-line-strong)] bg-[var(--gf-surface)] text-[var(--gf-steel)] shadow-[0_0_40px_-8px_var(--gf-sapphire-glow)]'>
                 <Icon className='size-7' aria-hidden />
               </span>
               <div className='pt-2 md:pt-0'>

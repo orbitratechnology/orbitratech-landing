@@ -61,7 +61,7 @@ function ProductIconVisual({ product }: { product: ProductDetails }) {
         alt={product.imageAlt}
         width={240}
         height={240}
-        priority
+        loading='eager'
         className='size-48 object-contain drop-shadow-[0_20px_28px_var(--color-shadow)] sm:size-56'
       />
       {play ? (
@@ -461,7 +461,7 @@ export default function ProductPage({ product }: { product: ProductDetails }) {
         <section className='border-t border-[var(--color-rule)] bg-[var(--color-ink)] py-20 text-[var(--color-paper)] md:py-28'>
           <div className='container mx-auto max-w-7xl px-6 text-center'>
             <ScrollReveal>
-              <p className='text-sm font-semibold uppercase tracking-[0.16em] text-[var(--color-accent-muted)]'>
+              <p className='text-sm font-semibold uppercase tracking-[0.16em] text-[var(--color-paper-3)]'>
                 {product.title} by Orbitra Tech
               </p>
               <h2 className='mt-4 font-[family-name:var(--font-display)] text-[length:var(--text-3xl)] font-bold tracking-tight md:text-[length:var(--text-display-s)]'>

@@ -53,7 +53,7 @@ function GemfortHeader({ downloadUrl }: { downloadUrl: string }) {
       <nav aria-label='GemFort' className='container mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-6 px-6'>
         <div className='flex min-w-0 items-center gap-3'>
           <Link href='/gemfort' className='flex items-center gap-2.5' aria-label='GemFort'>
-            <Image src='/gemfort-logo.png' alt='' width={36} height={36} className='size-9' priority />
+            <Image src='/gemfort-logo.png' alt='' width={36} height={36} className='size-9' loading='eager' />
             <span className='font-[family-name:var(--font-display)] text-lg font-bold tracking-tight'>GemFort</span>
           </Link>
           <span className='hidden text-[var(--gf-line-strong)] sm:inline' aria-hidden>
@@ -122,6 +122,7 @@ export function GemfortLanding() {
                   alt={product.imageAlt}
                   width={600}
                   height={600}
+                  sizes='18rem'
                   className='w-full drop-shadow-[0_24px_40px_oklch(0%_0_0_/_0.6)]'
                 />
               </div>

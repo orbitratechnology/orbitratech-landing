@@ -140,7 +140,7 @@ export default function Services() {
         gsap.set(panels[0], { autoAlpha: 1, y: 0 });
         gsap.set(visuals, { autoAlpha: 0, scale: 0.94 });
         gsap.set(visuals[0], { autoAlpha: 1, scale: 1 });
-        gsap.set(dots, { scale: 1, autoAlpha: 0.45 });
+        gsap.set(dots, { scale: 1, autoAlpha: 0.8 });
         gsap.set(dots[0], { scale: 1.12, autoAlpha: 1 });
         gsap.set(timelineFillRef.current, { scaleY: 0, transformOrigin: 'top center' });
 
@@ -210,7 +210,7 @@ export default function Services() {
             .to(visuals[i], { autoAlpha: 1, scale: 1, duration: 0.85 }, i - 0.15)
             .to(
               dots[i - 1],
-              { scale: 1, autoAlpha: 0.45, duration: 0.35 },
+              { scale: 1, autoAlpha: 0.8, duration: 0.35 },
               i - 0.2,
             )
             .to(
@@ -225,8 +225,10 @@ export default function Services() {
         const header = section.querySelector('.services-header');
         if (!header) return;
 
+        // opacity, not autoAlpha: visibility:hidden would drop the h2 from the
+        // accessibility tree until the reveal runs.
         gsap.from(header, {
-          autoAlpha: 0,
+          opacity: 0,
           y: 24,
           duration: 0.65,
           ease: 'power2.out',
@@ -337,15 +339,14 @@ export default function Services() {
                   type='button'
                   className={cn(
                     'services-timeline-dot relative z-[1] flex items-center gap-3 text-left transition-[opacity,transform] duration-[var(--dur-base)]',
-                    index === 0 ? 'opacity-100' : 'opacity-45',
+                    index === 0 ? 'opacity-100' : 'opacity-80',
                   )}
-                  aria-label={`Go to ${service.name}`}
                   aria-current={index === 0 ? 'step' : undefined}
                   onClick={() => scrollToService(index)}>
                   <span className='flex size-[1.375rem] items-center justify-center rounded-full border border-[var(--color-rule)] bg-[var(--color-paper-2)] text-[0.625rem] font-semibold tabular-nums text-[var(--color-ink-muted)] ring-4 ring-[var(--color-paper)]'>
                     {String(index + 1).padStart(2, '0')}
                   </span>
-                  <span className='hidden max-w-[7rem] truncate font-[family-name:var(--font-display)] text-[length:var(--text-xs)] font-medium text-[var(--color-ink-muted)] xl:inline'>
+                  <span className='sr-only max-w-[7rem] truncate font-[family-name:var(--font-display)] text-[length:var(--text-xs)] font-medium text-[var(--color-ink-muted)] xl:not-sr-only'>
                     {service.name}
                   </span>
                 </button>

@@ -22,7 +22,6 @@ export function GooglePlayBadge({
       href={href}
       target='_blank'
       rel='noopener'
-      aria-label={`Get ${appName} on Google Play (opens in a new tab)`}
       className={cn(
         'inline-flex items-center gap-3 rounded-xl bg-[#0b0b0f] text-white ring-1 ring-white/15 transition-[transform,background-color] duration-[var(--dur-base)] hover:-translate-y-0.5 hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] motion-reduce:hover:translate-y-0',
         size === 'lg' ? 'min-h-14 px-5 py-2.5' : 'min-h-12 px-4 py-2',
@@ -47,6 +46,8 @@ export function GooglePlayBadge({
           Google Play
         </span>
       </span>
+      {/* The accessible name starts with the visible text (WCAG 2.5.3). */}
+      <span className='sr-only'>, download {appName} (opens in a new tab)</span>
     </a>
   );
 }

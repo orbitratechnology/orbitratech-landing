@@ -47,7 +47,7 @@ export default function Process() {
         const steps = gsap.utils.toArray<HTMLElement>('.process-step', section);
 
         gsap.from(steps, {
-          autoAlpha: 0,
+          opacity: 0,
           y: 32,
           duration: 0.7,
           stagger: 0.14,
@@ -61,7 +61,7 @@ export default function Process() {
 
         gsap.from(section.querySelectorAll('.process-icon'), {
           scale: 0.85,
-          autoAlpha: 0,
+          opacity: 0,
           duration: 0.55,
           stagger: 0.12,
           ease: 'back.out(1.6)',

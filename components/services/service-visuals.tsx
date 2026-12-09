@@ -1,14 +1,16 @@
 'use client';
 
-import Lottie, { type LottieRefCurrentProps } from 'lottie-react';
-import { useEffect, useRef, type CSSProperties } from 'react';
+import type { LottieRefCurrentProps } from 'lottie-react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type RefObject,
+  type CSSProperties,
+} from 'react';
 
 import { cn } from '@/lib/utils';
-
-import marketingAnimation from '@/lottie/Bullhorn and social media icons for marketing.json';
-import mobileAnimation from '@/lottie/Mobile App Showcase.json';
-import cartAnimation from '@/lottie/Supermarket Cart.json';
-import websiteAnimation from '@/lottie/Website building.json';
 
 export type ServiceVisualId =
   | 'website'
@@ -24,15 +26,33 @@ type ServiceVisualProps = {
 };
 
 type LottieConfig = {
-  data: object;
+  // Animations are large (up to ~1 MB), so each one, and the Lottie player,
+  // is fetched only when its visual nears the viewport.
+  load: () => Promise<{ default: object }>;
   scale?: number;
 };
 
 const SERVICE_LOTTIES: Record<ServiceVisualId, LottieConfig> = {
-  website: { data: websiteAnimation, scale: 1 },
-  mobile: { data: mobileAnimation, scale: 1 },
-  transform: { data: marketingAnimation, scale: 0.96 },
-  ecommerce: { data: cartAnimation, scale: 0.98 },
+  website: { load: () => import('@/lottie/Website building.json'), scale: 1 },
+  mobile: { load: () => import('@/lottie/Mobile App Showcase.json'), scale: 1 },
+  transform: {
+    load: () =>
+      import('@/lottie/Bullhorn and social media icons for marketing.json'),
+    scale: 0.96,
+  },
+  ecommerce: { load: () => import('@/lottie/Supermarket Cart.json'), scale: 0.98 },
+};
+
+type LoadedLottie = {
+  Player: ComponentType<{
+    lottieRef: RefObject<LottieRefCurrentProps | null>;
+    animationData: object;
+    loop: boolean;
+    autoplay: boolean;
+    'aria-hidden': boolean;
+    className: string;
+  }>;
+  data: object;
 };
 
 function ServiceLottiePlayer({
@@ -48,8 +68,41 @@ function ServiceLottiePlayer({
 }) {
   const lottieRef = useRef<LottieRefCurrentProps>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [loaded, setLoaded] = useState<LoadedLottie | null>(null);
+  const { load } = config;
+
+  // Fetch the player and animation once the visual is close to the viewport.
+  // Hidden layouts (display: none) never intersect, so they never load.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    let cancelled = false;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        Promise.all([import('lottie-react'), load()]).then(([mod, json]) => {
+          if (!cancelled) {
+            setLoaded({
+              Player: mod.default as LoadedLottie['Player'],
+              data: json.default,
+            });
+          }
+        });
+      },
+      { rootMargin: '200px 0px' },
+    );
+
+    observer.observe(container);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, [load]);
 
   useEffect(() => {
+    if (!loaded) return;
     const lottie = lottieRef.current;
     const container = containerRef.current;
     if (!lottie || !container) return;
@@ -102,9 +155,9 @@ function ServiceLottiePlayer({
 
     observer.observe(section);
     return () => observer.disconnect();
-  }, [serviceIndex]);
+  }, [serviceIndex, loaded]);
 
-  const { data, scale = 1 } = config;
+  const { scale = 1 } = config;
   const showcaseScale =
     variant === 'showcase' ? scale : Math.min(scale, 0.92);
 
@@ -114,14 +167,16 @@ function ServiceLottiePlayer({
       className={cn('service-lottie h-full w-full', className)}
       data-service-index={serviceIndex}
       style={{ '--lottie-scale': showcaseScale } as CSSProperties}>
-      <Lottie
-        lottieRef={lottieRef}
-        animationData={data}
-        loop
-        autoplay={false}
-        aria-hidden
-        className='service-lottie__player h-full w-full'
-      />
+      {loaded ? (
+        <loaded.Player
+          lottieRef={lottieRef}
+          animationData={loaded.data}
+          loop
+          autoplay={false}
+          aria-hidden
+          className='service-lottie__player h-full w-full'
+        />
+      ) : null}
     </div>
   );
 }

@@ -57,16 +57,28 @@ export function ScreenStory() {
               aria-hidden>
               {index + 1}
             </span>
-            <div
-              className={cn(
-                'transition-opacity duration-500 motion-reduce:transition-none',
-                index === active ? 'lg:opacity-100' : 'lg:opacity-35',
-              )}>
-              <p className='text-sm font-semibold text-[var(--gf-sapphire)]'>{screen.caption}</p>
-              <h3 className='mt-3 font-[family-name:var(--font-display)] text-[length:var(--text-3xl)] font-bold leading-tight tracking-tight text-[var(--gf-ink)]'>
+            {/* The active chapter is lit; the others step down to a quieter
+                colour that still meets text contrast (not an opacity fade). */}
+            <div>
+              <p
+                className={cn(
+                  'text-sm font-semibold transition-colors duration-500 motion-reduce:transition-none',
+                  index === active ? 'text-[var(--gf-sapphire)]' : 'text-[var(--gf-sapphire)] lg:text-[var(--gf-ink-subtle)]',
+                )}>
+                {screen.caption}
+              </p>
+              <h3
+                className={cn(
+                  'mt-3 font-[family-name:var(--font-display)] text-[length:var(--text-3xl)] font-bold leading-tight tracking-tight transition-colors duration-500 motion-reduce:transition-none',
+                  index === active ? 'text-[var(--gf-ink)]' : 'text-[var(--gf-ink)] lg:text-[var(--gf-ink-subtle)]',
+                )}>
                 {screen.title}
               </h3>
-              <p className='mt-4 max-w-lg text-[length:var(--text-lg)] leading-relaxed text-[var(--gf-ink-muted)]'>
+              <p
+                className={cn(
+                  'mt-4 max-w-lg text-[length:var(--text-lg)] leading-relaxed transition-colors duration-500 motion-reduce:transition-none',
+                  index === active ? 'text-[var(--gf-ink-muted)]' : 'text-[var(--gf-ink-muted)] lg:text-[var(--gf-ink-subtle)]',
+                )}>
                 {screen.body}
               </p>
             </div>
@@ -75,6 +87,7 @@ export function ScreenStory() {
               alt={screen.alt}
               width={540}
               height={960}
+              sizes='19rem'
               className='gf-screen mx-auto mt-10 w-full max-w-[19rem] lg:hidden'
             />
           </li>
