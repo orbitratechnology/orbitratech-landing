@@ -77,7 +77,7 @@ export const LANDING_PRODUCTS: LandingProduct[] = [
       'Stone and approval records',
       'Cheques and payments',
     ],
-    imageUrl: '/gemfort-logo.png',
+    imageUrl: '/gemfort-icon.png',
     imageAlt: 'GemFort logo',
     googlePlay: GEMFORT_GOOGLE_PLAY,
     legal: {

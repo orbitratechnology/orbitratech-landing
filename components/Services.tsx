@@ -73,7 +73,7 @@ function ServiceCopy({
             className='btn-cta btn-cta-lg btn-outline service-detail-link group mt-8'>
             {SERVICE_PAGE_BY_NAME[service.name].linkLabel}
             <ArrowRight
-              className='h-4 w-4 shrink-0 transition-transform duration-[var(--dur-base)] group-hover:translate-x-0.5'
+              className='h-4 w-4 shrink-0 transition-transform duration-[var(--dur-base)] motion-safe:group-hover:translate-x-0.5'
               aria-hidden
             />
           </Link>

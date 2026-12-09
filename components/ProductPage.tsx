@@ -243,7 +243,7 @@ export default function ProductPage({ product }: { product: ProductDetails }) {
                     className={`btn-cta btn-cta-lg group gap-2 ${product.googlePlay ? 'btn-outline' : 'btn-brand'}`}>
                     {product.ctaLabel}
                     <ArrowRight
-                      className='size-4 transition-transform duration-[var(--dur-base)] group-hover:translate-x-0.5'
+                      className='size-4 transition-transform duration-[var(--dur-base)] motion-safe:group-hover:translate-x-0.5'
                       aria-hidden
                     />
                   </Link>
@@ -526,7 +526,7 @@ export default function ProductPage({ product }: { product: ProductDetails }) {
                 <Link
                   key={relatedProduct.id}
                   href={relatedProduct.path}
-                  className='group flex items-center gap-4 rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-5 transition-[border-color,box-shadow,transform] duration-[var(--dur-base)] hover:-translate-y-0.5 hover:border-[var(--color-accent)]/40 hover:shadow-[0_12px_32px_var(--color-shadow-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]'>
+                  className='group flex items-center gap-4 rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-5 transition-[border-color,box-shadow,transform] duration-[var(--dur-base)] motion-safe:hover:-translate-y-0.5 hover:border-[var(--color-accent)]/40 hover:shadow-[0_12px_32px_var(--color-shadow-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]'>
                   <div className='flex size-14 shrink-0 items-center justify-center rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper)] p-3'>
                     <Image
                       src={relatedProduct.imageUrl}
@@ -545,7 +545,7 @@ export default function ProductPage({ product }: { product: ProductDetails }) {
                     </p>
                   </div>
                   <ArrowRight
-                    className='size-5 shrink-0 text-[var(--color-ink-subtle)] transition-transform duration-[var(--dur-base)] group-hover:translate-x-1 group-hover:text-[var(--color-accent)]'
+                    className='size-5 shrink-0 text-[var(--color-ink-subtle)] transition-transform duration-[var(--dur-base)] motion-safe:group-hover:translate-x-1 group-hover:text-[var(--color-accent)]'
                     aria-hidden
                   />
                 </Link>

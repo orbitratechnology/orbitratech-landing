@@ -74,7 +74,7 @@ export default function Hero() {
               className='btn-cta btn-cta-lg btn-cta-fluid btn-cta-fluid-sm btn-brand group gap-2'>
               Discuss your project
               <ArrowRight
-                className='h-4 w-4 transition-transform duration-[var(--dur-base)] group-hover:translate-x-0.5'
+                className='h-4 w-4 transition-transform duration-[var(--dur-base)] motion-safe:group-hover:translate-x-0.5'
                 aria-hidden
               />
             </Link>

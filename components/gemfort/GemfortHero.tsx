@@ -96,7 +96,7 @@ export function GemfortHero({ play }: { play: GooglePlayListing }) {
             <GooglePlayBadge href={play.downloadUrl} appName='GemFort' size='lg' className='self-start' />
             <a href='#features' className='btn-cta btn-cta-lg gf-btn-ghost group self-start'>
               See it in action
-              <ArrowDown className='size-4 transition-transform duration-[var(--dur-base)] group-hover:translate-y-0.5' aria-hidden />
+              <ArrowDown className='size-4 transition-transform duration-[var(--dur-base)] motion-safe:group-hover:translate-y-0.5' aria-hidden />
             </a>
           </div>
           <ul data-hero-line className='mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[var(--gf-ink-subtle)]'>

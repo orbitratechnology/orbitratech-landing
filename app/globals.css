@@ -161,9 +161,14 @@
   }
 }
 
+/* Library utilities (Magic UI) declare their animation in @theme, so they
+ * are stopped individually for reduced motion rather than with a global rule. */
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
-  .animate-marquee-vertical {
+  .animate-marquee-vertical,
+  .animate-meteor,
+  .animate-shiny-text,
+  .animate-gradient {
     animation: none !important;
   }
 }
@@ -346,19 +351,19 @@ body {
 }
 
 /* Border beam (components/ui/border-beam.tsx): a light that loops around a
- * card's border along its offset-path. CSS only; still for reduced motion. */
+ * card's border along its offset-path. CSS only; motion is opt-in, so it rests
+ * at its start position for reduced motion. */
 .border-beam {
   offset-distance: var(--beam-from, 0%);
-  animation: border-beam 6s linear infinite;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: border-beam 6s linear infinite;
+  }
 }
 
 @keyframes border-beam {
   from { offset-distance: var(--beam-from, 0%); }
   to { offset-distance: var(--beam-to, 100%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .border-beam { animation: none; }
 }
 
 /* Reading progress bar (components/ui/scroll-progress.tsx). Decorative, so it
@@ -883,10 +888,6 @@ h4 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   .services-scroll-track {
     display: none !important;
   }
@@ -898,14 +899,6 @@ h4 {
   .service-panel,
   .service-visual-panel {
     will-change: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
   }
 
   .animate-orbit {
@@ -1087,7 +1080,10 @@ h4 {
 
 .gf-card:hover {
   border-color: oklch(62% 0.2 262 / 0.45);
-  transform: translateY(-3px);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(-3px);
+  }
 }
 
 .gf-screen {

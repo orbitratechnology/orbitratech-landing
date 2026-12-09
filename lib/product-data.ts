@@ -275,7 +275,7 @@ export const PRODUCT_DETAILS = {
     seoTitle: 'GemFort: Gem Trading App for Traders & Lapidaries on Android',
     seoDescription:
       'GemFort is the free gem trade app for gemstone traders and lapidaries. Find verified dealers and cutters and keep every stone, approval and cheque in one record.',
-    imageUrl: '/gemfort-logo.png',
+    imageUrl: '/gemfort-icon.png',
     imageAlt: 'GemFort logo',
     audience:
       'For traders, lapidaries, laboratories, service providers, suppliers, exporters, jewellers, and other professionals whose work revolves around stones and trust.',

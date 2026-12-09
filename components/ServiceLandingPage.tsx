@@ -91,7 +91,7 @@ export default function ServiceLandingPage({ page }: { page: ServicePageData }) 
             <div className='mt-8 flex flex-col gap-3 sm:flex-row'>
               <Link href={contactHref} className='btn-cta btn-cta-lg btn-brand group gap-2'>
                 Discuss your project
-                <ArrowRight className='h-4 w-4 transition-transform group-hover:translate-x-0.5' aria-hidden />
+                <ArrowRight className='h-4 w-4 transition-transform motion-safe:group-hover:translate-x-0.5' aria-hidden />
               </Link>
               <Link href='#pricing' className='btn-cta btn-cta-lg btn-outline'>
                 How pricing works
@@ -265,7 +265,7 @@ export default function ServiceLandingPage({ page }: { page: ServicePageData }) 
               </p>
               <Link href={contactHref} className='btn-cta btn-cta-lg btn-brand group mt-6 inline-flex gap-2'>
                 Discuss your project
-                <ArrowRight className='h-4 w-4 transition-transform group-hover:translate-x-0.5' aria-hidden />
+                <ArrowRight className='h-4 w-4 transition-transform motion-safe:group-hover:translate-x-0.5' aria-hidden />
               </Link>
             </div>
 
@@ -278,7 +278,7 @@ export default function ServiceLandingPage({ page }: { page: ServicePageData }) 
                       href={`/${other.slug}`}
                       className='group flex h-full items-center justify-between gap-3 rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-4 py-3 text-sm font-semibold text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)]/40 hover:text-[var(--color-accent-strong)]'>
                       {other.linkLabel}
-                      <ArrowRight className='size-4 shrink-0 transition-transform group-hover:translate-x-0.5' aria-hidden />
+                      <ArrowRight className='size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5' aria-hidden />
                     </Link>
                   </li>
                 ))}

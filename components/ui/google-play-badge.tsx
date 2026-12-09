@@ -23,7 +23,7 @@ export function GooglePlayBadge({
       target='_blank'
       rel='noopener'
       className={cn(
-        'inline-flex items-center gap-3 rounded-xl bg-[#0b0b0f] text-white ring-1 ring-white/15 transition-[transform,background-color] duration-[var(--dur-base)] hover:-translate-y-0.5 hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] motion-reduce:hover:translate-y-0',
+        'inline-flex items-center gap-3 rounded-xl bg-[#0b0b0f] text-white ring-1 ring-white/15 transition-[transform,background-color] duration-[var(--dur-base)] motion-safe:hover:-translate-y-0.5 hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]',
         size === 'lg' ? 'min-h-14 px-5 py-2.5' : 'min-h-12 px-4 py-2',
         className,
       )}>

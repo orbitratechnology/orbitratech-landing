@@ -53,7 +53,7 @@ function GemfortHeader({ downloadUrl }: { downloadUrl: string }) {
       <nav aria-label='GemFort' className='container mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-6 px-6'>
         <div className='flex min-w-0 items-center gap-3'>
           <Link href='/gemfort' className='flex items-center gap-2.5' aria-label='GemFort'>
-            <Image src='/gemfort-logo.png' alt='' width={36} height={36} className='size-9' loading='eager' />
+            <Image src='/gemfort-icon.png' alt='' width={36} height={36} className='size-9' loading='eager' />
             <span className='font-[family-name:var(--font-display)] text-lg font-bold tracking-tight'>GemFort</span>
           </Link>
           <span className='hidden text-[var(--gf-line-strong)] sm:inline' aria-hidden>
@@ -269,12 +269,12 @@ export function GemfortLanding() {
               </p>
               <Link href='/#contact' className='btn-cta btn-cta-lg gf-btn-ghost group mt-8'>
                 Contact the team
-                <ArrowRight className='size-4 transition-transform group-hover:translate-x-0.5' aria-hidden />
+                <ArrowRight className='size-4 transition-transform motion-safe:group-hover:translate-x-0.5' aria-hidden />
               </Link>
             </div>
             <div className='space-y-3'>
               {product.faqs?.map((item) => (
-                <details key={item.question} className='gf-details gf-card group open:border-[oklch(62%_0.2_262_/_0.5)] hover:translate-y-0'>
+                <details key={item.question} className='gf-details gf-card group open:border-[oklch(62%_0.2_262_/_0.5)] motion-safe:hover:translate-y-0'>
                   <summary className='flex cursor-pointer list-none items-start justify-between gap-6 p-6 text-[length:var(--text-lg)] font-semibold text-[var(--gf-ink)] md:p-7'>
                     {item.question}
                     <span className='mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border border-[var(--gf-line-strong)] transition-transform duration-[var(--dur-base)] group-open:rotate-45 group-open:bg-[var(--gf-sapphire-deep)]' aria-hidden>
@@ -291,7 +291,7 @@ export function GemfortLanding() {
         {/* Built by Orbitra, legal, other products. */}
         <section aria-labelledby='more-heading' className='border-t border-[var(--gf-line)] py-20 md:py-24'>
           <div className='container mx-auto max-w-7xl px-6'>
-            <div className='gf-card flex flex-col gap-6 p-8 hover:translate-y-0 md:flex-row md:items-center md:justify-between md:p-10'>
+            <div className='gf-card flex flex-col gap-6 p-8 motion-safe:hover:translate-y-0 md:flex-row md:items-center md:justify-between md:p-10'>
               <div>
                 <h2 id='more-heading' className='font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--gf-ink)] md:text-3xl'>
                   GemFort is designed and built by Orbitra Tech
