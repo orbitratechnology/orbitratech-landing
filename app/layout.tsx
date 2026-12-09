@@ -4,6 +4,7 @@ import './globals.css';
 import {
   ADDRESS,
   CONTACT_EMAIL,
+  DEFAULT_OG_IMAGE,
   LEGAL_NAME,
   PHONE_E164,
   SITE_DESCRIPTION,
@@ -52,22 +53,20 @@ export const metadata: Metadata = {
     { name: 'Adhham Safwan', url: 'https://adhham.dev' },
   ],
 
-  icons: {
-    icon: '/orbitra_logo.png',
-    apple: '/orbitra_logo.png',
-  },
+  // Icons come from the app/icon.png, app/apple-icon.png and app/favicon.ico
+  // file conventions (small, correctly sized files).
   openGraph: {
     type: 'website',
     siteName: 'Orbitra Tech',
     title: 'Website & App Development in Sri Lanka | Orbitra Tech',
     description: DESCRIPTION,
-    images: ['/orbitra_logo.png'],
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Website & App Development in Sri Lanka | Orbitra Tech',
     description: DESCRIPTION,
-    images: ['/orbitra_logo.png'],
+    images: [DEFAULT_OG_IMAGE.url],
   },
   robots: {
     index: true,
@@ -185,6 +184,7 @@ export default function RootLayout({
   return (
     <html
       lang='en'
+      data-scroll-behavior='smooth'
       className={cn('h-full antialiased font-sans', poppins.variable, inter.variable)}>
       <head>
         <meta name='apple-mobile-web-app-title' content='Orbitra Tech' />
@@ -200,16 +200,12 @@ export default function RootLayout({
             __html: JSON.stringify(websiteJsonLd),
           }}
         />
+        {/* Microsoft Clarity loads on the first interaction (scroll, tap, key),
+            so it adds no main-thread work or third-party cookies to page load.
+            Calls made before then queue on the stub and replay once it loads. */}
         <script
-          type="text/javascript"
           dangerouslySetInnerHTML={{
-            __html: `
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.fetchPriority="low";t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "z1ubelp814");
-`,
+            __html: `(function(w,d){w.clarity=w.clarity||function(){(w.clarity.q=w.clarity.q||[]).push(arguments)};var ev=["pointerdown","keydown","scroll","touchstart"],done=false;function load(){if(done)return;done=true;ev.forEach(function(e){w.removeEventListener(e,load,{passive:true})});var t=d.createElement("script");t.async=1;t.src="https://www.clarity.ms/tag/z1ubelp814";d.head.appendChild(t)}ev.forEach(function(e){w.addEventListener(e,load,{passive:true})})})(window,document);`,
           }}
         />
       </head>

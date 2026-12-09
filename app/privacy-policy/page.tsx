@@ -12,6 +12,7 @@ import GemFortLegalPage, {
 } from '@/components/GemFortLegalPage';
 import {
   CONTACT_EMAIL,
+  DEFAULT_OG_IMAGE,
   PHONE_DISPLAY,
   PHONE_E164,
   SITE_URL,
@@ -41,13 +42,13 @@ export const metadata: Metadata = {
     siteName: 'Orbitra Tech',
     type: 'article',
     modifiedTime: LAST_UPDATED_ISO,
-    images: ['/orbitra_logo.png'],
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     title: TITLE,
     description: DESCRIPTION,
     card: 'summary_large_image',
-    images: ['/orbitra_logo.png'],
+    images: [DEFAULT_OG_IMAGE.url],
   },
 };
 

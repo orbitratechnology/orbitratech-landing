@@ -4,6 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { LANDING_PRODUCTS, PRODUCT_STATUS_NOTES } from '@/lib/landing-data';
 import { ScrollReveal } from './motion/ScrollReveal';
 import { BeamCard } from './ui/beam-card';
+import { GooglePlayBadge } from './ui/google-play-badge';
 
 export default function Products() {
   const products = LANDING_PRODUCTS;
@@ -86,12 +87,18 @@ export default function Products() {
                     )}
                   </div>
                 )}
-                <Link
-                  href={project.href}
-                  className='btn-link mt-8 self-start'>
-                  Explore {project.title}
-                  <ArrowUpRight className='h-4 w-4' aria-hidden />
-                </Link>
+                <div className='mt-8 flex flex-wrap items-center gap-x-6 gap-y-4'>
+                  {project.googlePlay ? (
+                    <GooglePlayBadge
+                      href={project.googlePlay.downloadUrl}
+                      appName={project.title}
+                    />
+                  ) : null}
+                  <Link href={project.href} className='btn-link'>
+                    Explore {project.title}
+                    <ArrowUpRight className='h-4 w-4' aria-hidden />
+                  </Link>
+                </div>
                 </article>
               </BeamCard>
             </ScrollReveal>

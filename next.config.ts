@@ -2,7 +2,12 @@ import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // Future default in the next major: links prefetch the shared App Shell.
+  partialPrefetching: true,
   reactCompiler: true,
+  experimental: {
+    agentUpgrade: 'latest',
+  },
   async headers() {
     return [
       {

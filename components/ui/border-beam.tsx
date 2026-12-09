@@ -1,6 +1,5 @@
-'use client';
+import type { CSSProperties } from 'react';
 
-import { motion, type MotionStyle, type Transition } from 'motion/react';
 import { cn } from '@/lib/utils';
 
 interface BorderBeamProps {
@@ -9,14 +8,18 @@ interface BorderBeamProps {
   delay?: number;
   colorFrom?: string;
   colorTo?: string;
-  transition?: Transition;
   className?: string;
-  style?: React.CSSProperties;
+  style?: CSSProperties;
   reverse?: boolean;
   initialOffset?: number;
   borderWidth?: number;
 }
 
+/**
+ * A light that travels around the card border. Pure CSS (`offset-path` plus a
+ * keyframe on `offset-distance`, see `.border-beam` in globals.css), so it
+ * renders on the server and ships no JavaScript. Paused for reduced motion.
+ */
 export function BorderBeam({
   className,
   size = 50,
@@ -24,7 +27,6 @@ export function BorderBeam({
   duration = 6,
   colorFrom = 'var(--color-accent)',
   colorTo = 'var(--color-accent-strong)',
-  transition,
   style,
   reverse = false,
   initialOffset = 0,
@@ -33,14 +35,11 @@ export function BorderBeam({
   return (
     <div
       className='pointer-events-none absolute inset-0 rounded-[inherit] border-(length:--border-beam-width) border-transparent mask-[linear-gradient(transparent,transparent),linear-gradient(#000,#000)] mask-intersect [mask-clip:padding-box,border-box]'
-      style={
-        {
-          '--border-beam-width': `${borderWidth}px`,
-        } as React.CSSProperties
-      }>
-      <motion.div
+      style={{ '--border-beam-width': `${borderWidth}px` } as CSSProperties}
+      aria-hidden>
+      <div
         className={cn(
-          'absolute aspect-square bg-linear-to-l from-(--color-from) via-(--color-to) to-transparent',
+          'border-beam absolute aspect-square bg-linear-to-l from-(--color-from) via-(--color-to) to-transparent',
           className,
         )}
         style={
@@ -49,22 +48,14 @@ export function BorderBeam({
             offsetPath: `rect(0 auto auto 0 round ${size}px)`,
             '--color-from': colorFrom,
             '--color-to': colorTo,
+            '--beam-from': `${initialOffset}%`,
+            '--beam-to': `${100 + initialOffset}%`,
+            animationDuration: `${duration}s`,
+            animationDelay: `${-delay}s`,
+            animationDirection: reverse ? 'reverse' : 'normal',
             ...style,
-          } as MotionStyle
+          } as CSSProperties
         }
-        initial={{ offsetDistance: `${initialOffset}%` }}
-        animate={{
-          offsetDistance: reverse
-            ? [`${100 - initialOffset}%`, `${-initialOffset}%`]
-            : [`${initialOffset}%`, `${100 + initialOffset}%`],
-        }}
-        transition={{
-          repeat: Infinity,
-          ease: 'linear',
-          duration,
-          delay: -delay,
-          ...transition,
-        }}
       />
     </div>
   );

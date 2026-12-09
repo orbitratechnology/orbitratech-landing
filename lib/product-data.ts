@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { GEMFORT_GOOGLE_PLAY, type GooglePlayListing } from './app-stores';
 import { PRODUCT_STATUS_NOTES, type ProductStatus } from './landing-data';
 import { markdownAlternates } from './page-metadata';
 
@@ -57,6 +58,14 @@ export type ProductDetails = {
   closingTitle: string;
   closingBody: string;
   ctaLabel: string;
+  /** Set once the app is live on Google Play. */
+  googlePlay?: GooglePlayListing;
+  /** Search title, when it should differ from `title: eyebrow`. */
+  seoTitle?: string;
+  /** Search description (about 150 characters), when it should differ from `description`. */
+  seoDescription?: string;
+  /** Visible questions and answers, also published as FAQPage structured data. */
+  faqs?: Array<{ question: string; answer: string }>;
   legalLinks?: Array<{
     href: string;
     label: string;
@@ -258,19 +267,22 @@ export const PRODUCT_DETAILS = {
     id: 'gemfort',
     path: '/gemfort',
     title: 'GemFort',
-    status: 'In Development',
-    eyebrow: 'Digital infrastructure for the gemstone trade',
+    status: 'Available',
+    eyebrow: 'The gem trade app for traders and lapidaries',
     tagline: 'Trusted gems. Clear records. Real connections.',
     description:
-      'GemFort is a mobile-first platform by Orbitra Tech for Sri Lanka\'s gemstone industry, helping gem professionals discover trusted counterparts and manage the work around their relationships more clearly.',
-    imageUrl: '/gemfort-logo.png',
+      'GemFort is the gem trade app for gemstone traders and lapidaries, built by Orbitra Tech in Sri Lanka. Find verified dealers and cutters, and keep every stone, approval, cheque and payment in one clear record. Free on Google Play for Android.',
+    seoTitle: 'GemFort: Gem Trading App for Traders & Lapidaries on Android',
+    seoDescription:
+      'GemFort is the free gem trade app for gemstone traders and lapidaries. Find verified dealers and cutters and keep every stone, approval and cheque in one record.',
+    imageUrl: '/gemfort-icon.png',
     imageAlt: 'GemFort logo',
     audience:
       'For traders, lapidaries, laboratories, service providers, suppliers, exporters, jewellers, and other professionals whose work revolves around stones and trust.',
     promise: {
       title: 'Digitize the messy parts around a relationship-driven trade without trying to replace the relationship.',
       body:
-        'Gem deals still depend on physical inspection, negotiation, calls, WhatsApp conversations, credit arrangements, certificates, and face-to-face trust. GemFort is designed to bring structure to the inventory, money, certificates, service work, and contacts around those deals while keeping the human conversation where it belongs.',
+        'Gem deals still depend on physical inspection, negotiation, calls, WhatsApp conversations, credit arrangements, certificates, and face-to-face trust. GemFort brings structure to the inventory, money, certificates, service work, and contacts around those deals while keeping the human conversation where it belongs. It is built for the people who buy, sell, cut and heat coloured stones.',
     },
     pillarsHeading: 'Four ways GemFort brings order to gem businesses',
     pillars: [
@@ -345,7 +357,35 @@ export const PRODUCT_DETAILS = {
     closingTitle: 'Every stone has a story. GemFort helps you keep it together.',
     closingBody:
       'The long-term opportunity is bigger than a marketplace: a professional network where stones have structured histories, businesses have trusted identities, services are discoverable, and day-to-day records are easier to maintain.',
-    ctaLabel: 'Explore the GemFort vision',
+    ctaLabel: 'See how GemFort works',
+    googlePlay: GEMFORT_GOOGLE_PLAY,
+    faqs: [
+      {
+        question: 'What is GemFort?',
+        answer:
+          'GemFort is a gem trade app for gemstone traders and lapidaries. It helps you find verified dealers and cutters, and keep every stone, approval, cheque and payment in one clear record.',
+      },
+      {
+        question: 'Is GemFort free to download?',
+        answer:
+          'Yes. GemFort is free to download from Google Play for Android phones.',
+      },
+      {
+        question: 'Who is GemFort for?',
+        answer:
+          'People who buy, sell, cut and heat coloured stones: gem traders, lapidaries, laboratories, service providers, suppliers, exporters and jewellers.',
+      },
+      {
+        question: 'Who makes GemFort?',
+        answer:
+          'GemFort is built by Orbitra Tech (Pvt) Ltd, a software company in Beruwala, Sri Lanka. It is an Orbitra product, not a client project.',
+      },
+      {
+        question: 'How do I delete my GemFort account?',
+        answer:
+          'Follow the steps on the GemFort account deletion page at orbitratech.net/gemfort/delete-account, or contact hello@orbitratech.net.',
+      },
+    ],
     legalLinks: [
       { href: '/gemfort/privacy-policy', label: 'Privacy policy' },
       { href: '/gemfort/terms-and-conditions', label: 'Terms and conditions' },
@@ -448,27 +488,31 @@ export const PRODUCT_DETAILS = {
 } satisfies Record<ProductDetails['id'], ProductDetails>;
 
 export function createProductMetadata(product: ProductDetails): Metadata {
-  const title = `${product.title}: ${product.eyebrow}`;
+  const title = product.seoTitle ?? `${product.title}: ${product.eyebrow}`;
+  const description = product.seoDescription ?? product.description;
   const socialTitle = `${title} | Orbitra Tech`;
+  const play = product.googlePlay;
 
   return {
     title,
-    description: product.description,
+    description,
     alternates: markdownAlternates(product.path),
     other: {
-      'ai-summary': `${product.description} Status: ${product.status}. ${PRODUCT_STATUS_NOTES[product.status]}`,
+      'ai-summary': `${product.description} Status: ${product.status}. ${PRODUCT_STATUS_NOTES[product.status]}${play ? ` Download: ${play.url}` : ''}`,
+      // Lets browsers and app banners match this page to the Android app.
+      ...(play ? { 'google-play-app': `app-id=${play.packageId}` } : {}),
     },
     openGraph: {
       type: 'website',
       url: product.path,
       title: socialTitle,
-      description: product.description,
+      description,
       images: [product.imageUrl],
     },
     twitter: {
       card: 'summary_large_image',
       title: socialTitle,
-      description: product.description,
+      description,
       images: [product.imageUrl],
     },
   };

@@ -81,7 +81,10 @@ export function renderHome() {
             product.description,
             `What it demonstrates: ${product.demonstrates}`,
             `Status: ${PRODUCT_STATUS_NOTES[product.status]}`,
-          ].join('\n\n'),
+            product.googlePlay && `Download: ${link(`${product.title} on Google Play`, product.googlePlay.url)}`,
+          ]
+            .filter(Boolean)
+            .join('\n\n'),
         ).join('\n\n'),
       ),
       section(

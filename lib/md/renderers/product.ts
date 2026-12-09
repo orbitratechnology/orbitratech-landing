@@ -15,7 +15,9 @@ export function renderProductPage(product: ProductDetails) {
     path: product.path,
     lastModified: CONTENT_UPDATED,
     sections: [
-      `**${product.status}.** ${PRODUCT_STATUS_NOTES[product.status]} ${product.title} is an Orbitra Tech product, not a client project.`,
+      product.googlePlay
+        ? `**Available on Google Play.** Free to download for Android: ${link(`Get ${product.title} on Google Play`, product.googlePlay.url)}. Category: ${product.googlePlay.category}. ${product.googlePlay.contentRating}. ${product.title} is an Orbitra Tech product, not a client project.`
+        : `**${product.status}.** ${PRODUCT_STATUS_NOTES[product.status]} ${product.title} is an Orbitra Tech product, not a client project.`,
       section(
         product.promise.title,
         product.promise.body,
@@ -31,6 +33,12 @@ export function renderProductPage(product: ProductDetails) {
         product.journeyHeading,
         orderedList(product.journey.map((step) => `**${step.title}**: ${step.description}`)),
       ),
+      product.faqs?.length
+        ? section(
+            `${product.title} questions`,
+            product.faqs.map((item) => `### ${item.question}\n\n${item.answer}`).join('\n\n'),
+          )
+        : undefined,
       section(
         product.closingTitle,
         product.closingBody,

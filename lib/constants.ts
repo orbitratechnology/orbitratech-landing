@@ -9,6 +9,14 @@ export function siteUrl(path = '/') {
 // Site facts shared by the JSON-LD, llms.txt, ai.txt, and markdown pages.
 // Change them here so every machine-readable surface stays consistent.
 export const SITE_NAME = 'Orbitra Tech';
+
+/** Default 1200×630 social card for pages without their own image. */
+export const DEFAULT_OG_IMAGE = {
+  url: '/og-image.png',
+  width: 1200,
+  height: 630,
+  alt: 'Orbitra Tech: website and app development in Sri Lanka',
+};
 export const LEGAL_NAME = 'Orbitra Tech (Pvt) Ltd';
 export const SITE_DESCRIPTION =
   'Websites, mobile apps, online stores, and business automation software for growing companies in Sri Lanka and worldwide. Fixed scope, agreed upfront.';
@@ -29,7 +37,7 @@ export const SOCIAL_LINKS = [
 
 // Update when page content changes. A lastmod that changes on every request
 // is ignored by search engines, so keep these dates honest.
-export const CONTENT_UPDATED = new Date('2026-10-20');
+export const CONTENT_UPDATED = new Date('2026-12-08');
 export const LEGAL_UPDATED = new Date('2026-10-07');
 export const PRIVACY_UPDATED = new Date('2026-10-25')
 
