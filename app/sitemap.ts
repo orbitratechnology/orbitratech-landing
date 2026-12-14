@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { CONTENT_UPDATED, LEGAL_UPDATED, PRIVACY_UPDATED, SITE_URL } from '@/lib/constants'
+import { CONTENT_UPDATED, GEMFORT_LEGAL_UPDATED, LEGAL_UPDATED, PRIVACY_UPDATED, SITE_URL } from '@/lib/constants'
 import { LANDING_PRODUCTS } from '@/lib/landing-data'
 import { SERVICE_PAGES } from '@/lib/service-pages'
 
@@ -10,6 +10,9 @@ const LEGAL_PATHS = [
   '/gemfort/terms-and-conditions',
   '/gemfort/delete-account',
 ]
+
+// GemFort's policy and Terms are dated separately from the other legal pages.
+const GEMFORT_LEGAL_PAGES = new Set<string>(['/gemfort/privacy-policy', '/gemfort/terms-and-conditions'])
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -39,7 +42,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     ...LEGAL_PATHS.map((path) => ({
       url: `${SITE_URL}${path}`,
-      lastModified: LEGAL_UPDATED,
+      lastModified: GEMFORT_LEGAL_PAGES.has(path) ? GEMFORT_LEGAL_UPDATED : LEGAL_UPDATED,
       changeFrequency: 'yearly' as const,
       priority: 0.3,
     })),
