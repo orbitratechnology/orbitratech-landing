@@ -57,9 +57,9 @@ export default function GemFortTermsAndConditions() {
       navItems={navItems}>
       <LegalCallout>
         <p className='text-sm text-[var(--color-ink-muted)]'>
-          Effective date: September 16, 2026
+          Effective date: December 14, 2026
           <br />
-          Last updated: September 16, 2026
+          Last updated: December 14, 2026
         </p>
       </LegalCallout>
 
@@ -87,10 +87,11 @@ export default function GemFortTermsAndConditions() {
 
       <LegalSection id='eligibility' title='2. Eligibility and authority'>
         <LegalParagraph>
-          You must be legally able to enter a binding contract and use the
-          Service lawfully in your country. If you use GemFort for a business,
-          you represent that you have authority to bind that business. GemFort
-          is not directed to children and is limited to users aged 18 or older.
+          <strong>You must be 18 or older to use GemFort.</strong> You must also
+          be legally able to enter a binding contract and use the Service
+          lawfully in your country. If you use GemFort for a business, you
+          represent that you have authority to bind that business. GemFort is
+          not directed at children.
         </LegalParagraph>
         <LegalParagraph>
           You must provide accurate information, keep it current, and use only
@@ -103,10 +104,12 @@ export default function GemFortTermsAndConditions() {
       <LegalSection id='service' title='3. The Service'>
         <LegalParagraph>GemFort provides software for:</LegalParagraph>
         <LegalList>
-          <li>a public directory and listing network for gem-trade businesses;</li>
+          <li>a public directory and marketplace for gem-trade businesses and listings;</li>
           <li>business profiles, verification workflows, badges, announcements, reports, and service requests;</li>
-          <li>private inventory and operational records for gems, AP stones, service work, amounts, cheques, bills, trips, expenses, contacts, and related business activity;</li>
-          <li>communication and workflow notifications; and</li>
+          <li>private inventory and operational records for gems, AP stones, services, payments, cheques, bills, trips, expenses, contacts, and related business activity;</li>
+          <li>connecting and managing your Google Business Profile;</li>
+          <li>currency conversion using third-party exchange rates;</li>
+          <li>communication and workflow notifications, and calendar entries for due dates; and</li>
           <li>flight search and links to third-party travel sites.</li>
         </LegalList>
         <LegalParagraph>
@@ -119,14 +122,20 @@ export default function GemFortTermsAndConditions() {
 
       <LegalSection id='accounts' title='4. Accounts, verification, and security'>
         <LegalParagraph>
-          GemFort supports email/password, Google, Apple, and phone-based
-          authentication. You are responsible for your credentials, device
+          GemFort supports sign-in with email and password, Google, or Apple.
+          You are responsible for your credentials, device
           security, and activity under your account. Tell us promptly if you
           suspect unauthorised access.
         </LegalParagraph>
         <LegalParagraph>
-          Some features require phone verification, manual identity or business
-          verification, or an approved trader or lapidary role. A verification
+          Some features require manual identity or business verification, or an
+          approved trader or lapidary role. Verification needs your NIC and,
+          depending on the badge, business registration, tax, and gem licence
+          details and documents; the{' '}
+          <Link href='/gemfort/privacy-policy' className='font-semibold text-[var(--color-accent-strong)] underline underline-offset-4'>
+            Privacy Policy
+          </Link>{' '}
+          explains who sees them and how long they are kept. A verification
           badge, NGJA signal, business-registration detail, profile, or approval
           means only that GemFort completed the applicable workflow using
           information available to it. It is not a guarantee of identity,
@@ -153,13 +162,15 @@ export default function GemFortTermsAndConditions() {
           in a public field.
         </LegalParagraph>
         <LegalParagraph>
-          GemFort is a technology platform. Unless a separate written agreement
-          says otherwise, GemFort is not the seller, buyer, broker, agent,
-          lapidary, certifier, carrier, insurer, lender, escrow provider,
-          payment processor, or party to a transaction between users. GemFort
-          does not take custody of gems or money and does not facilitate,
-          process, settle, or guarantee any user-to-user transaction. Any
-          dealings between users take place independently of GemFort.
+          GemFort is a record-keeping and marketplace tool. Unless a separate
+          written agreement says otherwise, GemFort is not the seller, buyer,
+          broker, agent, lapidary, certifier, carrier, insurer, lender, escrow
+          provider, payment provider, payment processor, or party to any
+          transaction between users. <strong>GemFort does not hold, receive,
+          transfer, or settle money</strong>, does not take custody of gems,
+          and does not guarantee that a user will pay, deliver, perform,
+          respond, or complete a transaction. Any dealings between users take
+          place independently of GemFort.
         </LegalParagraph>
         <LegalParagraph>
           You must independently verify identity, licences, ownership, title,
@@ -168,13 +179,25 @@ export default function GemFortTermsAndConditions() {
           all other transaction terms. Use qualified professionals and official
           certificate or regulatory sources where appropriate.
         </LegalParagraph>
+        <LegalParagraph>
+          <strong>Your own compliance obligations.</strong> GemFort does not
+          carry out anti-money-laundering or customer due diligence checks on
+          your behalf, and a GemFort verification badge is not a substitute for
+          them. If you deal in gems, you remain responsible for your own legal
+          obligations, including any duties under the Financial Transactions
+          Reporting Act No. 6 of 2006 and the rules of the Financial
+          Intelligence Unit of Sri Lanka, such as identifying customers,
+          keeping records, and reporting cash or suspicious transactions.
+        </LegalParagraph>
       </LegalSection>
 
       <LegalSection id='gemtrack' title='6. GemTrack records and financial information'>
         <LegalParagraph>
           GemTrack is a recordkeeping and workflow tool. It does not provide
           banking, accounting, tax, investment, valuation, legal, insurance,
-          credit, or financial advice. Entered amounts, profit calculations,
+          credit, or financial advice. Exchange rates come from third-party
+          providers (currently Coinbase and open.er-api.com) and are indicative
+          only. Entered amounts, profit calculations,
           currency conversions, exchange rates, due dates, cheque statuses,
           reminders, and reports may be incomplete, delayed, or wrong. You
           remain responsible for source documents, reconciliations, backups,
@@ -217,6 +240,14 @@ export default function GemFortTermsAndConditions() {
           provider and is subject to that provider&apos;s terms and privacy policy.
         </LegalParagraph>
         <LegalParagraph>
+          If you connect your Google Business Profile, you authorise GemFort to
+          read and manage that profile on your behalf (including reviews,
+          replies, posts, and performance data) until you disconnect it. Your
+          use of Google Business Profile remains subject to Google&apos;s terms.
+          You are responsible for the replies and posts you publish through
+          GemFort.
+        </LegalParagraph>
+        <LegalParagraph>
           The Service may also link to external certificate portals, maps,
           social sites, messaging services, and other websites. GemFort does not
           control or endorse third-party content, availability, security, or
@@ -225,6 +256,14 @@ export default function GemFortTermsAndConditions() {
       </LegalSection>
 
       <LegalSection id='acceptable-use' title='9. Acceptable use'>
+        <LegalParagraph>
+          <strong>GemFort has no tolerance for objectionable content or abusive
+          users.</strong> Content that is offensive, hateful, sexually explicit,
+          threatening, harassing, fraudulent, or otherwise objectionable is not
+          allowed in profiles, listings, photos, offers, messages, or any other
+          part of the Service, and members who post it or abuse others will be
+          removed.
+        </LegalParagraph>
         <LegalParagraph>You must not:</LegalParagraph>
         <LegalList>
           <li>break the law or use GemFort for fraud, money laundering, sanctions evasion, smuggling, stolen goods, or unlawful gem trading;</li>
@@ -261,9 +300,17 @@ export default function GemFortTermsAndConditions() {
 
       <LegalSection id='enforcement' title='11. Reports, moderation, and enforcement'>
         <LegalParagraph>
-          You may report suspected fraud, abuse, inaccurate information, or
-          policy violations through available features. A report is an
-          allegation, not a finding. We may investigate, request evidence, limit
+          You may report a business, a listing, or an offer, and block a
+          business, from the menu on its profile, listing, or offer. Blocking
+          hides that business&apos;s profile, listings, and offers from you
+          straight away, stops it sending you offers, approval (AP) requests,
+          or gem transfers, and lets GemFort know. We review reports of
+          objectionable content within 24 hours; where a report is valid we
+          remove the content and suspend or remove the member who posted it.
+          You can also contact us through Support in the app&apos;s Settings.
+        </LegalParagraph>
+        <LegalParagraph>
+          A report is an allegation, not a finding. We may investigate, request evidence, limit
           visibility, remove content, contact relevant parties, notify
           authorities, revoke verification, or take no action based on the
           information and risk available to us.
@@ -316,8 +363,11 @@ export default function GemFortTermsAndConditions() {
           </Link>{' '}
           describes the data GemFort collects and processes, including account
           data, verification documents, public profiles, workspace records,
-          contacts, location, notifications, uploads, and flight searches.
-          Review it before using features that require sensitive data or device
+          contacts, location, notifications, uploads, crash reports, Google
+          Business Profile data, and flight searches. It also explains where
+          your data is stored, how long it is kept, and how to exercise your
+          rights under the Sri Lanka Personal Data Protection Act. Review it
+          before using features that require sensitive data or device
           permissions.
         </LegalParagraph>
       </LegalSection>
@@ -375,14 +425,14 @@ export default function GemFortTermsAndConditions() {
 
       <LegalSection id='termination' title='18. Suspension, termination, and account deletion'>
         <LegalParagraph>
-          You may stop using GemFort and request account deletion through
-          in-app account settings or the{' '}
+          You may stop using GemFort and delete your account from the account
+          settings in the app, or request deletion on the{' '}
           <Link
             href='/gemfort/delete-account'
             className='font-semibold text-[var(--color-accent-strong)] underline underline-offset-4'>
             GemFort account deletion page
           </Link>
-          . Deletion is intended to remove your account and associated data,
+          . Deletion removes your account and associated data,
           subject to legal retention, shared records, fraud or security
           evidence, backups, and third-party copies. Review the Privacy Policy
           for the current retention and deletion rules.
