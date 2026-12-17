@@ -101,8 +101,8 @@ export function GemfortHero({ play }: { play: GooglePlayListing }) {
           </div>
           <ul data-hero-line className='mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[var(--gf-ink-subtle)]'>
             <li>Free download</li>
-            <li>Android</li>
-            <li>{play.contentRating}</li>
+            <li>Android, iPhone coming soon</li>
+            <li>For adults 18+</li>
             <li className='inline-flex items-center gap-1.5'>
               <ShieldCheck className='size-4 text-[var(--gf-sapphire)]' aria-hidden />
               Made in Sri Lanka by Orbitra Tech

@@ -368,17 +368,22 @@ export const PRODUCT_DETAILS = {
       {
         question: 'Is GemFort free to download?',
         answer:
-          'Yes. GemFort is free to download from Google Play for Android phones.',
+          'Yes. GemFort is free to download from Google Play for Android phones. An iPhone version is coming to the App Store.',
       },
       {
         question: 'Who is GemFort for?',
         answer:
-          'People who buy, sell, cut and heat coloured stones: gem traders, lapidaries, laboratories, service providers, suppliers, exporters and jewellers.',
+          'People who buy, sell, cut and heat coloured stones: gem traders, lapidaries, laboratories, service providers, suppliers, exporters and jewellers. You must be 18 or older to create an account.',
       },
       {
         question: 'Who makes GemFort?',
         answer:
           'GemFort is built by Orbitra Tech (Pvt) Ltd, a software company in Beruwala, Sri Lanka. It is an Orbitra product, not a client project.',
+      },
+      {
+        question: 'How do I get help with GemFort?',
+        answer:
+          'Email hello@orbitratech.net or call or WhatsApp +94 70 249 5311. The GemFort team replies within 2 hours, 9am to 8pm Sri Lanka time, Monday to Saturday. To report a listing, business or offer, use the ... menu on it in the app.',
       },
       {
         question: 'How do I delete my GemFort account?',

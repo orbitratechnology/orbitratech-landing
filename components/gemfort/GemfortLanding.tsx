@@ -1,7 +1,11 @@
 import {
   ArrowRight,
   ArrowUpRight,
+  Clock,
   Gem,
+  Mail,
+  MessageCircle,
+  Phone,
   Plus,
   ShieldCheck,
   Users,
@@ -16,7 +20,16 @@ import { ScrollReveal } from '@/components/motion/ScrollReveal';
 import { ProductSchema } from '@/components/ProductPage';
 import { GooglePlayBadge } from '@/components/ui/google-play-badge';
 import { Marquee } from '@/components/ui/marquee';
-import { LEGAL_NAME } from '@/lib/constants';
+import {
+  ADDRESS_DISPLAY,
+  CONTACT_EMAIL,
+  createEmailUrl,
+  createWhatsAppUrl,
+  LEGAL_NAME,
+  PHONE_DISPLAY,
+  PHONE_E164,
+  RESPONSE_TIME,
+} from '@/lib/constants';
 import { GEM_TYPES, GEMFORT_ROLES } from '@/lib/gemfort-content';
 import { PRODUCT_DETAILS, type ProductIcon } from '@/lib/product-data';
 import { FacetedGem } from './FacetedGem';
@@ -42,7 +55,14 @@ const NAV = [
   { href: '#features', label: 'Features' },
   { href: '#how-it-works', label: 'How it works' },
   { href: '#faq', label: 'Questions' },
+  { href: '#support', label: 'Support' },
 ];
+
+const SUPPORT_EMAIL_URL = createEmailUrl(
+  'GemFort support',
+  'Hi GemFort team,\n\nMy GemFort account email:\nWhat happened:\n',
+);
+const SUPPORT_WHATSAPP_URL = createWhatsAppUrl('Hi GemFort team, I need help with the GemFort app.');
 
 const H2 =
   'font-[family-name:var(--font-display)] text-[clamp(2.25rem,1.5rem+2.8vw,3.75rem)] font-bold leading-[1.05] tracking-[-0.03em]';
@@ -242,9 +262,9 @@ export function GemfortLanding() {
             <dl className='mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-3 text-left sm:grid-cols-3'>
               {[
                 ['Price', 'Free'],
-                ['Platform', 'Android'],
+                ['Platform', 'Android, iPhone coming soon'],
                 ['Category', play.category],
-                ['Content rating', play.contentRating],
+                ['Who can use it', 'Adults 18+'],
                 ['Developer', LEGAL_NAME],
                 ['Package', play.packageId],
               ].map(([term, value]) => (
@@ -267,10 +287,10 @@ export function GemfortLanding() {
               <p className='mt-5 text-[length:var(--text-lg)] leading-relaxed text-[var(--gf-ink-muted)]'>
                 Something else? Write to us and the GemFort team will reply.
               </p>
-              <Link href='/#contact' className='btn-cta btn-cta-lg gf-btn-ghost group mt-8'>
-                Contact the team
+              <a href='#support' className='btn-cta btn-cta-lg gf-btn-ghost group mt-8'>
+                Get support
                 <ArrowRight className='size-4 transition-transform motion-safe:group-hover:translate-x-0.5' aria-hidden />
-              </Link>
+              </a>
             </div>
             <div className='space-y-3'>
               {product.faqs?.map((item) => (
@@ -284,6 +304,70 @@ export function GemfortLanding() {
                   <p className='px-6 pb-6 leading-relaxed text-[var(--gf-ink-muted)] md:px-7 md:pb-7'>{item.answer}</p>
                 </details>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Support: the page App Store and Google Play link to for help. */}
+        <section id='support' aria-labelledby='support-heading' className='scroll-mt-20 border-t border-[var(--gf-line)] py-24 md:py-32'>
+          <div className='container mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]'>
+            <div>
+              <h2 id='support-heading' className={`${H2} gf-metal-text`}>
+                GemFort support
+              </h2>
+              <p className='mt-5 text-[length:var(--text-lg)] leading-relaxed text-[var(--gf-ink-muted)]'>
+                Help with your account, identity verification, a listing, an offer or a report. Write or call, and a
+                person on the GemFort team will reply.
+              </p>
+              <p className='mt-6 inline-flex items-start gap-2.5 text-[var(--gf-ink-muted)]'>
+                <Clock className='mt-0.5 size-5 shrink-0 text-[var(--gf-sapphire)]' aria-hidden />
+                {RESPONSE_TIME}
+              </p>
+            </div>
+            <div className='space-y-3'>
+              <ul className='grid gap-3 sm:grid-cols-2'>
+                {[
+                  { href: SUPPORT_EMAIL_URL, icon: Mail, label: 'Email', value: CONTACT_EMAIL },
+                  { href: `tel:${PHONE_E164}`, icon: Phone, label: 'Phone', value: PHONE_DISPLAY },
+                  { href: SUPPORT_WHATSAPP_URL, icon: MessageCircle, label: 'WhatsApp', value: PHONE_DISPLAY },
+                ].map(({ href, icon: Icon, label, value }) => (
+                  <li key={label}>
+                    <a href={href} className='gf-card group flex h-full items-center gap-4 p-5'>
+                      <span className='flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--gf-sapphire-deep)]'>
+                        <Icon className='size-5 text-[var(--gf-ink)]' aria-hidden />
+                      </span>
+                      <span className='min-w-0'>
+                        <span className='block text-sm text-[var(--gf-ink-subtle)]'>{label}</span>
+                        <span className='block font-semibold break-words text-[var(--gf-ink)]'>{value}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <div className='gf-card p-6 motion-safe:hover:translate-y-0'>
+                <h3 className='font-semibold text-[var(--gf-ink)]'>In the app</h3>
+                <ul className='mt-3 space-y-2 leading-relaxed text-[var(--gf-ink-muted)]'>
+                  <li>Report a listing, business or offer from the ... menu on it. Reports are reviewed within 24 hours.</li>
+                  <li>Block a business from the same menu. Blocked businesses are listed in Settings.</li>
+                  <li>Delete your account in Settings, Account settings, Delete account.</li>
+                </ul>
+                {product.legalLinks ? (
+                  <ul className='mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm'>
+                    {product.legalLinks.map((legalLink) => (
+                      <li key={legalLink.href}>
+                        <Link
+                          href={legalLink.href}
+                          className='text-[var(--gf-ink-subtle)] underline decoration-[var(--gf-line-strong)] underline-offset-4 hover:text-[var(--gf-ink)]'>
+                          {legalLink.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+              <address className='px-1 text-sm not-italic leading-relaxed text-[var(--gf-ink-subtle)]'>
+                {LEGAL_NAME}, {ADDRESS_DISPLAY}
+              </address>
             </div>
           </div>
         </section>
