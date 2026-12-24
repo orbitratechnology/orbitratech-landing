@@ -65,9 +65,9 @@ export default function GemFortPrivacyPolicy() {
       navItems={navItems}>
       <LegalCallout>
         <p className='text-sm text-[var(--color-ink-muted)]'>
-          Effective date: December 14, 2026
+          Effective date: December 24, 2026
           <br />
-          Last updated: December 14, 2026
+          Last updated: December 24, 2026
         </p>
       </LegalCallout>
 
@@ -165,14 +165,14 @@ export default function GemFortPrivacyPolicy() {
         <LegalSubheading>C. Verification documents and fraud-prevention data</LegalSubheading>
         <LegalParagraph>When you apply for a verification badge, we collect:</LegalParagraph>
         <LegalList>
-          <li>your National Identity Card (NIC) number and a photo of the front of your NIC;</li>
-          <li>your date of birth, which the app works out from your NIC number;</li>
+          <li>your National Identity Card (NIC) number and a photo of the front of your NIC or, if you don&apos;t have a Sri Lankan NIC, your passport number, the country that issued it, and a photo of its photo page;</li>
+          <li>your date of birth, which the app works out from your NIC number, or which you enter from your passport;</li>
           <li>for a business badge, your business or company name, your Business Registration (BR) number and a photo of your BR certificate, and your Taxpayer Identification Number (TIN); and</li>
           <li>for a gem badge, your gem licence number and a photo of your gem licence.</li>
         </LegalList>
         <LegalParagraph>
-          The app can read the NIC or BR number from your photo to save you
-          typing. This text recognition runs on your device; the photo is not
+          The app can read the NIC or BR number, or your passport details, from
+          your photo to save you typing. This text recognition runs on your device; the photo is not
           sent anywhere for that step. For fraud handling we may also collect
           reports, explanations, evidence files, review decisions, and
           administrative audit records.
@@ -193,16 +193,17 @@ export default function GemFortPrivacyPolicy() {
         </LegalParagraph>
         <LegalParagraph>
           <strong>How long we keep them.</strong> We delete the document photos,
-          your NIC number, and the date of birth on your request{' '}
+          your NIC or passport number, and the date of birth on your request{' '}
           <strong>90 days after we make a final decision</strong> (approval or
           rejection) on it. After that, we keep the decision record (what was
           decided, when, and by whom), the business registration, tax, and
-          licence numbers that belong to your business, and a{' '}
-          <strong>keyed hash of your NIC number</strong>. A keyed hash is a
-          one-way code made from your NIC number and a secret key. It cannot be
-          turned back into the number, but it lets us detect when the same NIC
-          is used to verify another account. We keep it to stop one NIC from
-          verifying many accounts.
+          licence numbers that belong to your business, the country that issued
+          your passport if you used one, and a{' '}
+          <strong>keyed hash of your NIC number, or of your passport number and country</strong>.
+          A keyed hash is a one-way code made from the number and a secret key.
+          It cannot be turned back into the number, but it lets us detect when
+          the same NIC or passport is used to verify another account. We keep it
+          to stop one document from verifying many accounts.
         </LegalParagraph>
 
         <LegalSubheading>D. GemTrack workspace and transaction data</LegalSubheading>
@@ -461,7 +462,7 @@ export default function GemFortPrivacyPolicy() {
           </thead>
           <tbody className='divide-y divide-[var(--color-rule)]'>
             <tr><td className={cellHead}>Account and profile data</td><td className={cellBody}>Until you delete your account.</td></tr>
-            <tr><td className={cellHead}>Verification documents (NIC, BR certificate, and gem licence photos), NIC number, and date of birth</td><td className={cellBody}>Deleted 90 days after a final decision on your verification request. The decision record and a keyed hash of your NIC number are kept to prevent duplicate verifications (see section 3C).</td></tr>
+            <tr><td className={cellHead}>Verification documents (NIC or passport, BR certificate, and gem licence photos), NIC or passport number, and date of birth</td><td className={cellBody}>Deleted 90 days after a final decision on your verification request. The decision record and a keyed hash of your NIC or passport number are kept to prevent duplicate verifications (see section 3C).</td></tr>
             <tr><td className={cellHead}>Public listings and business content</td><td className={cellBody}>Until you delete them or your account. Copies others made, and caches outside GemFort, may persist.</td></tr>
             <tr><td className={cellHead}>GemTrack records, including financial and cheque records</td><td className={cellBody}>Until you delete them or your account, subject to any legally required accounting or dispute retention period.</td></tr>
             <tr><td className={cellHead}>Contacts and contact photos</td><td className={cellBody}>Until you delete them or your account.</td></tr>

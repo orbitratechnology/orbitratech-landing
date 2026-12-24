@@ -39,8 +39,9 @@ export const SOCIAL_LINKS = [
 // is ignored by search engines, so keep these dates honest.
 export const CONTENT_UPDATED = new Date('2026-12-08');
 export const LEGAL_UPDATED = new Date('2026-10-07');
-// GemFort Privacy Policy and Terms (app/gemfort/*); keep in step with their "Last updated" lines.
+// GemFort Terms and Privacy Policy (app/gemfort/*); keep in step with their "Last updated" lines.
 export const GEMFORT_LEGAL_UPDATED = new Date('2026-12-14');
+export const GEMFORT_PRIVACY_UPDATED = new Date('2026-12-24');
 export const PRIVACY_UPDATED = new Date('2026-10-25')
 
 export const CONTACT_EMAIL = 'hello@orbitratech.net';
