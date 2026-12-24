@@ -57,9 +57,9 @@ export default function GemFortTermsAndConditions() {
       navItems={navItems}>
       <LegalCallout>
         <p className='text-sm text-[var(--color-ink-muted)]'>
-          Effective date: December 14, 2026
+          Effective date: December 24, 2026
           <br />
-          Last updated: December 14, 2026
+          Last updated: December 24, 2026
         </p>
       </LegalCallout>
 
@@ -129,9 +129,10 @@ export default function GemFortTermsAndConditions() {
         </LegalParagraph>
         <LegalParagraph>
           Some features require manual identity or business verification, or an
-          approved trader or lapidary role. Verification needs your NIC and,
-          depending on the badge, business registration, tax, and gem licence
-          details and documents; the{' '}
+          approved trader or lapidary role. Verification needs your NIC, or
+          a passport if you don&apos;t have a Sri Lankan NIC, and, depending on
+          the badge, business registration, tax, and gem licence details and
+          documents; the{' '}
           <Link href='/gemfort/privacy-policy' className='font-semibold text-[var(--color-accent-strong)] underline underline-offset-4'>
             Privacy Policy
           </Link>{' '}
