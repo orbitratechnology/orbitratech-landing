@@ -139,6 +139,9 @@ export function renderHome() {
         ]),
       ),
     ],
-    related: SERVICE_PAGES.map((page) => ({ text: page.linkLabel, href: `/${page.slug}` })),
+    related: [
+      ...SERVICE_PAGES.map((page) => ({ text: page.linkLabel, href: `/${page.slug}` })),
+      { text: 'API documentation', href: '/docs' },
+    ],
   });
 }

@@ -38,6 +38,7 @@ export const SOCIAL_LINKS = [
 // Update when page content changes. A lastmod that changes on every request
 // is ignored by search engines, so keep these dates honest.
 export const CONTENT_UPDATED = new Date('2026-12-08');
+export const DOCS_UPDATED = new Date('2026-12-27');
 export const LEGAL_UPDATED = new Date('2026-10-07');
 // GemFort Terms and Privacy Policy (app/gemfort/*); keep in step with their "Last updated" lines.
 export const GEMFORT_LEGAL_UPDATED = new Date('2026-12-24');
