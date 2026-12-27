@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { CONTENT_UPDATED, GEMFORT_LEGAL_UPDATED, GEMFORT_PRIVACY_UPDATED, LEGAL_UPDATED, PRIVACY_UPDATED, SITE_URL } from '@/lib/constants'
+import { CONTENT_UPDATED, DOCS_UPDATED, GEMFORT_LEGAL_UPDATED, GEMFORT_PRIVACY_UPDATED, LEGAL_UPDATED, PRIVACY_UPDATED, SITE_URL } from '@/lib/constants'
 import { LANDING_PRODUCTS } from '@/lib/landing-data'
 import { SERVICE_PAGES } from '@/lib/service-pages'
 
@@ -37,6 +37,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly' as const,
       priority: 0.6,
     })),
+    {
+      url: `${SITE_URL}/docs`,
+      lastModified: DOCS_UPDATED,
+      changeFrequency: 'monthly',
+      priority: 0.5,
+    },
     {
       url: `${SITE_URL}/privacy-policy`,
       lastModified: PRIVACY_UPDATED,

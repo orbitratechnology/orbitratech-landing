@@ -1,6 +1,6 @@
-import { SITE_NAME, SITE_URL } from '@/lib/constants';
-import { link, list } from '@/lib/md/format';
-import { jsonResponse, markdownResponse, preflightResponse } from '@/lib/md/http';
+import { jsonMethodNotAllowed, jsonNotFound, markdownNotFound } from '@/lib/api/errors';
+import { SITE_URL } from '@/lib/constants';
+import { jsonResponse, markdownResponse, preflightResponse, prefersJson } from '@/lib/md/http';
 import {
   MARKDOWN_PAGES,
   MARKDOWN_SKIPPED,
@@ -17,6 +17,7 @@ const CATALOG = '_catalog';
 export function generateStaticParams() {
   return [
     { path: [] },
+    { path: ['index'] },
     { path: [CATALOG] },
     ...MARKDOWN_PAGES.filter((page) => page.path !== '/').map((page) => ({
       path: page.path.slice(1).split('/'),
@@ -29,21 +30,8 @@ function toPagePath(segments: string[] = []) {
   return path === '/index' ? '/' : path;
 }
 
-function notFoundMarkdown(path: string) {
-  return `# Page not found
-
-> ${SITE_NAME} has no markdown version of ${path}.
-
-${list([
-  link('Home (markdown)', `${SITE_URL}/index.md`),
-  link('Markdown catalog', '/api/md/_catalog'),
-  link('llms.txt', '/llms.txt'),
-])}
-`;
-}
-
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ path?: string[] }> },
 ) {
   const { path: segments } = await params;
@@ -58,7 +46,11 @@ export async function GET(
 
   const path = toPagePath(segments);
   const page = findMarkdownPage(path);
-  if (!page) return markdownResponse(notFoundMarkdown(path), { status: 404 });
+  if (!page) {
+    return prefersJson(request.headers.get('accept'))
+      ? jsonNotFound(`/api/md${path}`)
+      : markdownNotFound(path);
+  }
 
   return markdownResponse(page.render(), {
     canonicalPath: page.path,
@@ -71,3 +63,14 @@ export async function GET(
 export function OPTIONS() {
   return preflightResponse();
 }
+
+function methodNotAllowed(request: Request) {
+  return jsonMethodNotAllowed(request.method);
+}
+
+export {
+  methodNotAllowed as DELETE,
+  methodNotAllowed as PATCH,
+  methodNotAllowed as POST,
+  methodNotAllowed as PUT,
+};

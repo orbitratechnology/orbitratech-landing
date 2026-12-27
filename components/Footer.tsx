@@ -1,7 +1,7 @@
 import { Mail, MapPin, Phone } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { FaFacebook, FaInstagram, FaLinkedin } from 'react-icons/fa';
+import { FaFacebook, FaGithub, FaInstagram, FaLinkedin } from 'react-icons/fa';
 import {
   CONTACT_EMAIL,
   NAV_LINKS,
@@ -51,6 +51,11 @@ export default async function Footer() {
                   href: 'https://www.linkedin.com/company/orbitra-tech/',
                   icon: FaLinkedin,
                   label: 'LinkedIn',
+                },
+                {
+                  href: 'https://github.com/orbitratechnology',
+                  icon: FaGithub,
+                  label: 'GitHub',
                 },
                 { href: WHATSAPP_URL, icon: WhatsAppIcon, label: 'WhatsApp' },
               ].map(({ href, icon: Icon, label }) => (
@@ -116,6 +121,13 @@ export default async function Footer() {
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <Link
+                    href='/docs'
+                    className='text-sm font-semibold text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)]'>
+                    API docs
+                  </Link>
+                </li>
               </ul>
             </div>
             <div className='min-w-0'>

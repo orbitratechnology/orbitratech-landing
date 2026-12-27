@@ -51,6 +51,7 @@ const GROUP_HEADINGS: Record<MarkdownGroup, string> = {
   core: 'Core pages',
   services: 'Services',
   products: 'Products built by Orbitra (own products, not client work)',
+  developers: 'Developers',
 };
 
 const founderLine = FOUNDERS.map(
@@ -94,6 +95,7 @@ ${list([
   'Pricing: fixed price for a written scope after a free first conversation. Not billed hourly. Prices are not published; ask for an indicative range.',
   'Client work: platforms and websites for clients in events, healthcare, jewellery, gemstones, hospitality, and travel, in Sri Lanka, Australia, and the UK (listed below).',
   'Products: Orbitra also builds its own products. They are not client projects, and each is labelled with its real status. GemFort, the gem trade app, is released and free on Google Play: https://play.google.com/store/apps/details?id=app.gemfort',
+  `API: the only public API is the read-only content API for this website, documented at ${absoluteUrl('/docs')}. No key is needed. GemFort and the other apps have no public API, SDK, CLI, or MCP server.`,
   'Do not invent clients, case-study metrics, prices, or delivery dates that are not stated on the site.',
 ])}
 
@@ -115,6 +117,8 @@ ${list(
 ${list([
   `${link('Full content', '/llms-full.txt')}: every page above in one file`,
   `${link('Markdown catalog', '/api/md/_catalog')}: JSON list of every markdown route`,
+  `${link('OpenAPI specification', '/openapi.json')}: OpenAPI 3.1 description of the content API`,
+  `${link('API catalog', '/.well-known/api-catalog')}: RFC 9727 linkset`,
   `${link('Sitemap', '/sitemap.xml')}: HTML pages for search engines`,
   `${link('AI usage policy', '/ai.txt')}: permissions, restrictions, and attribution`,
 ])}
@@ -131,7 +135,7 @@ ${list(MARKDOWN_SKIPPED.map((page) => `${link(page.title, page.path)}: HTML only
 const LLMS_FULL_MAX_CHARS = 500_000;
 
 export function buildLlmsFullTxt() {
-  const order: MarkdownGroup[] = ['core', 'services', 'products'];
+  const order: MarkdownGroup[] = ['core', 'services', 'products', 'developers'];
   const pages = order.flatMap((group) => MARKDOWN_PAGES.filter((page) => page.group === group));
   const body = `# ${SITE_NAME} - full content
 

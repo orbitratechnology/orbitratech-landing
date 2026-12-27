@@ -61,6 +61,8 @@ Open [http://localhost:3000](http://localhost:3000) for the site and [http://loc
 | `bun run dev` | Start dev server |
 | `bun run build` | Production build |
 | `bun run start` | Run production server |
+| `bun run test` | Markdown coverage check and unit tests for agent-facing endpoints |
+| `bun run check:agents <url>` | Check every machine-readable endpoint on a running site |
 | `bun run migrate` | Run Payload migrations |
 | `bun run migrate:create` | Generate a new Payload migration |
 | `bun run migrate:media-s3` | Upload local `/media` files to Supabase Storage (one-time) |

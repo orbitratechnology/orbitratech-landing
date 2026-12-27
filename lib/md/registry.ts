@@ -1,13 +1,15 @@
-import { CONTENT_UPDATED, GEMFORT_LEGAL_UPDATED, GEMFORT_PRIVACY_UPDATED, LEGAL_UPDATED, PRIVACY_UPDATED } from '@/lib/constants';
+import { CONTENT_UPDATED, DOCS_UPDATED, GEMFORT_LEGAL_UPDATED, GEMFORT_PRIVACY_UPDATED, LEGAL_UPDATED, PRIVACY_UPDATED } from '@/lib/constants';
 import { PRODUCT_STATUS_NOTES } from '@/lib/landing-data';
 import { PRODUCT_DETAILS } from '@/lib/product-data';
 import { SERVICE_PAGES } from '@/lib/service-pages';
 import { absoluteUrl, isoDate, markdownUrl } from './format';
+import { DOCS_DESCRIPTION, DOCS_TITLE } from '@/lib/api/docs';
+import { renderDocs } from './renderers/docs';
 import { HOME_SUMMARY, HOME_TITLE, renderHome } from './renderers/home';
 import { renderProductPage } from './renderers/product';
 import { renderServicePage } from './renderers/service';
 
-export type MarkdownGroup = 'core' | 'services' | 'products';
+export type MarkdownGroup = 'core' | 'services' | 'products' | 'developers';
 
 export type MarkdownPage = {
   /** HTML path this page mirrors. */
@@ -49,6 +51,14 @@ export const MARKDOWN_PAGES: MarkdownPage[] = [
     lastModified: CONTENT_UPDATED,
     render: () => renderProductPage(product),
   })),
+  {
+    path: '/docs',
+    title: DOCS_TITLE,
+    description: DOCS_DESCRIPTION,
+    group: 'developers',
+    lastModified: DOCS_UPDATED,
+    render: renderDocs,
+  },
 ];
 
 const LEGAL_SKIP_REASON =
@@ -68,6 +78,12 @@ const PAGE_BY_PATH = new Map(MARKDOWN_PAGES.map((page) => [page.path, page]));
 
 /** HTML paths that have a markdown twin; the proxy negotiates only these. */
 export const MARKDOWN_PATHS: ReadonlySet<string> = new Set(PAGE_BY_PATH.keys());
+
+/** Every public HTML route. Anything else is a 404, which the proxy negotiates. */
+export const PAGE_PATHS: ReadonlySet<string> = new Set([
+  ...MARKDOWN_PATHS,
+  ...MARKDOWN_SKIPPED.map((page) => page.path),
+]);
 
 export function findMarkdownPage(path: string) {
   return PAGE_BY_PATH.get(path);
