@@ -187,6 +187,13 @@ export default function RootLayout({
       data-scroll-behavior='smooth'
       className={cn('h-full antialiased font-sans', poppins.variable, inter.variable)}>
       <head>
+        {/* Monetag Multitag ads. Works together with public/sw.js. */}
+        <script
+          src='https://quge5.com/88/tag.min.js'
+          data-zone='328397'
+          async
+          data-cfasync='false'
+        />
         <meta name='apple-mobile-web-app-title' content='Orbitra Tech' />
         <script
           type='application/ld+json'
