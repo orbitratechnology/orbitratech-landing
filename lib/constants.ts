@@ -43,7 +43,7 @@ export const LEGAL_UPDATED = new Date('2026-10-07');
 // GemFort Terms and Privacy Policy (app/gemfort/*); keep in step with their "Last updated" lines.
 export const GEMFORT_LEGAL_UPDATED = new Date('2026-12-24');
 export const GEMFORT_PRIVACY_UPDATED = new Date('2026-12-24');
-export const PRIVACY_UPDATED = new Date('2026-10-25')
+export const PRIVACY_UPDATED = new Date('2026-12-31')
 
 export const CONTACT_EMAIL = 'hello@orbitratech.net';
 export const PHONE_E164 = '+94702495311';
