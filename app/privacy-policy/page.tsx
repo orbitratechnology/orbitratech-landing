@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
+import CookieSettingsButton from '@/components/CookieSettingsButton';
 import GemFortLegalPage, {
   LegalCallout,
   LegalList,
@@ -20,8 +21,8 @@ import {
 } from '@/lib/constants';
 
 // Keep in sync with the "Last updated" line below and PRIVACY_UPDATED in sitemap.ts.
-const LAST_UPDATED_ISO = '2026-10-25';
-const LAST_UPDATED_LABEL = 'October 25, 2026';
+const LAST_UPDATED_ISO = '2026-12-31';
+const LAST_UPDATED_LABEL = 'December 31, 2026';
 
 const PAGE_PATH = '/privacy-policy';
 const PAGE_URL = `${SITE_URL}${PAGE_PATH}`;
@@ -261,7 +262,7 @@ export default function PrivacyPolicyPage() {
             ['Account and access details', 'Login access to hosting, domains, app stores, Google Business or ad accounts you share with us', 'You, when a project needs it'],
             ['Billing details', 'Invoice name and address, payment records, bank transfer references', 'You and our bank'],
             ['Communications', 'Emails, WhatsApp and phone messages, support requests', 'You'],
-            ['Website usage data', 'IP address, browser and device type, pages visited, referring site, approximate location', 'Automatically, through our website and analytics tools'],
+            ['Website usage data', 'IP address, browser and device type, pages visited, referring site, approximate location', 'Automatically from our website, and from analytics tools if you accept them'],
             ['Marketing preferences', 'Whether you want updates from us', 'You'],
           ]}
         />
@@ -287,6 +288,7 @@ export default function PrivacyPolicyPage() {
             ['Designing, building, launching and maintaining your project', 'Performance of our contract with you'],
             ['Invoicing, collecting payments and keeping accounts', 'Contract and legal obligation (tax and company law)'],
             ['Providing support, hosting and maintenance', 'Contract'],
+            ['Measuring how our website is used with analytics cookies', 'Your consent, which you can withdraw at any time'],
             ['Improving our website and services, and keeping them secure', 'Our legitimate interests'],
             ['Sending updates, offers or newsletters', 'Your consent, which you can withdraw at any time'],
             ['Showing a completed project in our portfolio', 'Your consent'],
@@ -345,7 +347,7 @@ export default function PrivacyPolicyPage() {
             ['Cloud hosting and databases', 'Hosting websites, apps and data', 'Vercel, Firebase, Supabase, Cloudflare'],
             ['Email and productivity', 'Communication and documents', 'Google Workspace'],
             ['Messaging', 'Client communication', 'WhatsApp'],
-            ['Analytics', 'Understanding website use', 'Google Analytics or similar'],
+            ['Analytics', 'Understanding website use', 'Microsoft Clarity, only if you accept analytics cookies'],
             ['Payment and banking', 'Receiving payments', 'Our bank and any payment gateway used'],
             ['App stores and domain registrars', 'Publishing apps and managing domains', 'Apple App Store, Google Play, domain registrars'],
             ['Professional advisers', 'Legal, tax and audit', 'Lawyers, accountants'],
@@ -376,9 +378,11 @@ export default function PrivacyPolicyPage() {
             They cannot be switched off.
           </li>
           <li>
-            <strong>Analytics cookies</strong> tell us which pages are visited
-            and how people find us. We use this in aggregate to improve the
-            site.
+            <strong>Analytics cookies</strong> are set by Microsoft Clarity,
+            which records the pages you visit and how you click and scroll, so
+            we can improve the site. Clarity&apos;s cookies on this site are
+            named _clck and _clsk, and Microsoft may also set its own. Clarity
+            does not load at all unless you accept.
           </li>
           <li>
             <strong>Marketing cookies</strong>, if used for ads on Google or
@@ -387,9 +391,13 @@ export default function PrivacyPolicyPage() {
         </LegalList>
         <LegalParagraph>
           You can accept or reject non-essential cookies through our cookie
-          banner and change your choice at any time. You can also block cookies
-          in your browser settings, though some features may stop working.
+          banner and change your choice at any time. We remember it in your
+          browser&apos;s local storage. You can also block cookies in your
+          browser settings, though some features may stop working.
         </LegalParagraph>
+        <CookieSettingsButton className='btn-cta btn-outline mt-2'>
+          Change cookie settings
+        </CookieSettingsButton>
       </LegalSection>
 
       <LegalSection

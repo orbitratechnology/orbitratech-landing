@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Poppins } from 'next/font/google';
 import './globals.css';
+import CookieConsent from '@/components/CookieConsent';
 import {
   ADDRESS,
   CONTACT_EMAIL,
@@ -200,19 +201,12 @@ export default function RootLayout({
             __html: JSON.stringify(websiteJsonLd),
           }}
         />
-        {/* Microsoft Clarity loads on the first interaction (scroll, tap, key),
-            so it adds no main-thread work or third-party cookies to page load.
-            Calls made before then queue on the stub and replay once it loads. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(w,d){w.clarity=w.clarity||function(){(w.clarity.q=w.clarity.q||[]).push(arguments)};var ev=["pointerdown","keydown","scroll","touchstart"],done=false;function load(){if(done)return;done=true;ev.forEach(function(e){w.removeEventListener(e,load,{passive:true})});var t=d.createElement("script");t.async=1;t.src="https://www.clarity.ms/tag/z1ubelp814";d.head.appendChild(t)}ev.forEach(function(e){w.addEventListener(e,load,{passive:true})})})(window,document);`,
-          }}
-        />
       </head>
       <body className='flex min-h-full flex-col'>
         <a href='#content' className='skip-link'>
           Skip to main content
         </a>
+        <CookieConsent />
         {children}
       </body>
     </html>

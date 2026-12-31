@@ -12,6 +12,7 @@ import {
 import { LANDING_PRODUCTS } from '@/lib/landing-data';
 import { SERVICE_PAGES } from '@/lib/service-pages';
 import { getCopyrightYear } from '@/lib/copyright-year';
+import CookieSettingsButton from './CookieSettingsButton';
 import { WhatsAppIcon } from './ui/whatsapp-icon';
 
 export default async function Footer() {
@@ -166,6 +167,7 @@ export default async function Footer() {
               className='font-semibold transition-colors hover:text-[var(--color-ink)]'>
               Privacy Policy
             </Link>
+            <CookieSettingsButton className='cursor-pointer font-semibold transition-colors hover:text-[var(--color-ink)]' />
             <p>Engineered in Sri Lanka</p>
           </div>
         </div>
