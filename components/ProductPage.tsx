@@ -28,6 +28,7 @@ import { PRODUCT_STATUS_NOTES } from '@/lib/landing-data';
 import { LEGAL_NAME, SITE_URL } from '@/lib/constants';
 import Footer from './Footer';
 import { ScrollReveal } from './motion/ScrollReveal';
+import { SpaceTheme } from './space/SpaceTheme';
 import { BeamCard } from './ui/beam-card';
 import { GooglePlayBadge } from './ui/google-play-badge';
 
@@ -188,10 +189,11 @@ export default function ProductPage({ product }: { product: ProductDetails }) {
   );
 
   return (
-    <div className='min-h-dvh overflow-x-clip bg-[var(--color-paper)]'>
+    <SpaceTheme>
+      <div className='min-h-dvh overflow-x-clip'>
       <ProductSchema product={product} />
 
-      <header className='border-b border-[var(--color-rule)] bg-[var(--color-paper)]/85 px-6 py-5 backdrop-blur-sm'>
+      <header className='border-b border-[var(--color-rule)] bg-[var(--color-paper)]/60 px-6 py-5 backdrop-blur-sm'>
         <div className='container mx-auto flex max-w-7xl items-center justify-between gap-4'>
           <Link
             href='/'
@@ -458,16 +460,16 @@ export default function ProductPage({ product }: { product: ProductDetails }) {
           </section>
         ) : null}
 
-        <section className='border-t border-[var(--color-rule)] bg-[var(--color-ink)] py-20 text-[var(--color-paper)] md:py-28'>
+        <section className='ink-band py-20 text-[var(--color-ink)] md:py-28'>
           <div className='container mx-auto max-w-7xl px-6 text-center'>
             <ScrollReveal>
-              <p className='text-sm font-semibold uppercase tracking-[0.16em] text-[var(--color-paper-3)]'>
+              <p className='text-sm font-semibold uppercase tracking-[0.16em] text-[var(--color-ink-muted)]'>
                 {product.title} by Orbitra Tech
               </p>
               <h2 className='mt-4 font-[family-name:var(--font-display)] text-[length:var(--text-3xl)] font-bold tracking-tight md:text-[length:var(--text-display-s)]'>
                 {product.closingTitle}
               </h2>
-              <p className='mx-auto mt-5 max-w-2xl text-[length:var(--text-lg)] leading-relaxed text-[var(--color-paper-3)]'>
+              <p className='mx-auto mt-5 max-w-2xl text-[length:var(--text-lg)] leading-relaxed text-[var(--color-ink-muted)]'>
                 {product.closingBody}
               </p>
               <div className='mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row'>
@@ -480,22 +482,22 @@ export default function ProductPage({ product }: { product: ProductDetails }) {
                 ) : null}
                 <Link
                   href='/#contact'
-                  className={`btn-cta btn-cta-lg ${product.googlePlay ? 'btn-inverse' : 'btn-brand'}`}>
+                  className={`btn-cta btn-cta-lg ${product.googlePlay ? 'btn-outline' : 'btn-brand'}`}>
                   Talk to Orbitra
                 </Link>
                 <Link
                   href='/#products'
-                  className='btn-cta btn-cta-lg btn-inverse'>
+                  className='btn-cta btn-cta-lg btn-outline'>
                   See all products
                 </Link>
               </div>
               {product.legalLinks ? (
-                <div className='mt-8 flex justify-center gap-5 text-sm text-[var(--color-paper-3)]'>
+                <div className='mt-8 flex justify-center gap-5 text-sm text-[var(--color-ink-muted)]'>
                   {product.legalLinks.map((legalLink) => (
                     <Link
                       key={legalLink.href}
                       href={legalLink.href}
-                      className='underline decoration-[var(--color-paper-3)]/40 underline-offset-4 hover:text-[var(--color-paper)]'>
+                      className='underline decoration-[var(--color-ink-muted)]/40 underline-offset-4 hover:text-[var(--color-ink)]'>
                       {legalLink.label}
                     </Link>
                   ))}
@@ -555,7 +557,8 @@ export default function ProductPage({ product }: { product: ProductDetails }) {
         </section>
       </main>
 
-      <Footer />
-    </div>
+        <Footer />
+      </div>
+    </SpaceTheme>
   );
 }

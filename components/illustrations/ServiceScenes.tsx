@@ -113,12 +113,12 @@ function MobileScene() {
         </text>
       </g>
       <g className='il-rise' style={step(3)}>
-        <rect x='20' y='150' width='108' height='32' rx='9' fill='var(--color-ink)' />
-        <text x='74' y='170.5' textAnchor='middle' className='il-text il-text--inverse' fontSize='11.5'>
+        <rect x='20' y='150' width='108' height='32' rx='9' fill='var(--il-badge, var(--color-ink))' />
+        <text x='74' y='170.5' textAnchor='middle' className='il-text il-text--badge' fontSize='11.5'>
           App Store
         </text>
-        <rect x='20' y='190' width='108' height='32' rx='9' fill='var(--color-ink)' />
-        <text x='74' y='210.5' textAnchor='middle' className='il-text il-text--inverse' fontSize='11.5'>
+        <rect x='20' y='190' width='108' height='32' rx='9' fill='var(--il-badge, var(--color-ink))' />
+        <text x='74' y='210.5' textAnchor='middle' className='il-text il-text--badge' fontSize='11.5'>
           Google Play
         </text>
       </g>
@@ -154,7 +154,7 @@ function AutomationScene() {
         <rect x='21' y='147' width='46' height='19' fill='var(--color-warning)' opacity='.28' />
         <rect x='28' y='153' width='26' height='6' rx='3' fill='var(--color-warning)' />
         <rect x='76' y='174' width='34' height='6' rx='3' fill='var(--il-tint-2)' />
-        <text x='94' y='212' textAnchor='middle' className='il-text il-text--muted' fontSize='10'>
+        <text x='94' y='212' textAnchor='middle' className='il-text il-text--caption' fontSize='10'>
           Spreadsheets and manual steps
         </text>
       </g>
@@ -193,7 +193,7 @@ function AutomationScene() {
         <Check cx={252} cy={177} r={7} />
         <rect x='266' y='174' width='52' height='6' rx='3' fill='var(--il-tint-2)' />
       </g>
-      <text x='306' y='218' textAnchor='middle' className='il-text il-text--strong il-rise' style={step(5)} fontSize='10'>
+      <text x='306' y='218' textAnchor='middle' className='il-text il-text--strong il-text--caption il-rise' style={step(5)} fontSize='10'>
         One system your team shares
       </text>
     </>
@@ -291,7 +291,7 @@ export function ServiceScene({ id, className }: { id: ServiceSceneId; className?
   const scene = SCENES[id];
   return (
     <div className={cn('service-scene', className)}>
-      <svg viewBox='0 0 400 250' role='img' aria-label={scene.label}>
+      <svg className='light-surface' viewBox='0 0 400 250' role='img' aria-label={scene.label}>
         {scene.render()}
       </svg>
     </div>

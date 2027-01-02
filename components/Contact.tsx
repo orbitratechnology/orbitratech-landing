@@ -8,6 +8,7 @@ import {
 import { SECTION_COPY } from '@/lib/home-content';
 import { ScrollReveal } from './motion/ScrollReveal';
 import { SectionHeader } from './SectionHeader';
+import { SpaceBody } from './space/SpaceBody';
 import { WhatsAppIcon } from './ui/whatsapp-icon';
 import WhatsAppContactForm from './WhatsAppContactForm';
 
@@ -20,7 +21,8 @@ const NEXT_STEPS = [
 export default function Contact() {
   return (
     <section className='deferred-section contact-stage relative border-t border-[var(--color-rule)] py-20 md:py-28'>
-      <div className='container mx-auto max-w-6xl px-6'>
+      <SpaceBody body='orbitra' shift={130} spin={10} className='top-4 -left-40 w-[24rem] opacity-90 md:w-[34rem] lg:-left-56' />
+      <div className='container relative mx-auto max-w-6xl px-6'>
         <SectionHeader {...SECTION_COPY.contact} />
 
         <div className='mx-auto grid max-w-5xl gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]'>

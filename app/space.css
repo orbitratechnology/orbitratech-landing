@@ -1,0 +1,642 @@
+/* Space theme: the backdrop, parallax, and scroll effects of pages wrapped in
+ * <SpaceTheme> (components/space). Colour tokens are in tokens.css.
+ *
+ * Every effect here is driven by the scroll position, not by a clock, so
+ * nothing moves unless the visitor scrolls. The exceptions are the hero's
+ * orbit and ambient film, which share the hero's pause control. All motion is
+ * inside `prefers-reduced-motion: no-preference`, and each rule's resting
+ * state is the finished state. */
+
+:root:has(.space-theme) {
+  background: oklch(9.5% 0.03 268);
+}
+
+/* The wrapper carries the sky's base colour itself (the backdrop's layers sit
+ * above it), so text on the transparent sections always has a real dark
+ * background behind it, with or without the images. */
+.space-theme {
+  position: relative;
+  isolation: isolate;
+  background-color: oklch(9.5% 0.03 268);
+  display: flex;
+  min-height: 100%;
+  flex: 1;
+  flex-direction: column;
+  color: var(--color-ink);
+}
+
+/* Sections are windows onto the backdrop; cards are the solid surfaces. */
+.space-theme section,
+.space-theme footer {
+  background: transparent;
+}
+
+/* ------------------------------------------------------------------ */
+/* Backdrop                                                            */
+/* ------------------------------------------------------------------ */
+
+.space-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -8%, oklch(32% 0.13 255 / 0.55), transparent 70%),
+    linear-gradient(180deg, oklch(10% 0.035 268), oklch(13% 0.045 263) 55%, oklch(9.5% 0.03 268));
+}
+
+.space-bg__layer {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100lvh + var(--travel));
+  background-repeat: repeat;
+}
+
+.space-bg__stars--far {
+  --travel: 14vh;
+  background-image: url('/space/stars-far.webp');
+  background-size: 384px;
+}
+
+.space-bg__stars--mid {
+  --travel: 38vh;
+  background-image: url('/space/stars-mid.webp');
+  background-size: 512px;
+}
+
+.space-bg__stars--near {
+  --travel: 80vh;
+  background-image: url('/space/stars-near.webp');
+  background-size: 640px;
+}
+
+/* Nebulae pass through: each starts lower than the last and travels further
+ * than the stars, so the sky changes between the top and bottom of the page. */
+.space-bg__nebula {
+  position: absolute;
+  width: max(70vw, 42rem);
+  aspect-ratio: 16 / 10;
+  background: center / cover no-repeat;
+  mix-blend-mode: screen;
+}
+
+/* The first nebula is on screen at load. It is drawn as the background of a
+ * full-viewport layer, not as its own box, so the browser treats it as page
+ * background and the headline stays the largest contentful paint. */
+.space-bg__nebula--a {
+  --travel: 120vh;
+  inset: 0 0 auto;
+  width: auto;
+  height: 100lvh;
+  aspect-ratio: auto;
+  background: url('/space/nebula-b.webp') right -12vw top -8vh / max(70vw, 42rem) auto no-repeat;
+  opacity: 0.8;
+}
+
+.space-bg__nebula--b {
+  --travel: 210vh;
+  top: 120%;
+  left: -18%;
+  background-image: url('/space/nebula-a.webp');
+  opacity: 0.95;
+}
+
+.space-bg__nebula--c {
+  --travel: 330vh;
+  top: 290%;
+  right: -16%;
+  background-image: url('/space/nebula-b.webp');
+  opacity: 0.75;
+  rotate: 180deg;
+}
+
+/* The orbit rings from the logo, turning slowly with the scroll. */
+.space-bg__rings {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(120vw, 70rem);
+  aspect-ratio: 1;
+  translate: -18% -42%;
+  opacity: 0.55;
+}
+
+.space-bg__rings circle {
+  fill: none;
+  stroke: oklch(77% 0.13 235 / 0.16);
+  stroke-width: 1;
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.space-bg__rings .space-bg__ring-dot {
+  fill: oklch(77% 0.13 235 / 0.7);
+  stroke: none;
+}
+
+@keyframes space-drift {
+  to {
+    translate: 0 calc(var(--travel) * -1);
+  }
+}
+
+@keyframes space-rings-turn {
+  to {
+    rotate: 70deg;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .space-bg__layer,
+    .space-bg__nebula {
+      animation: space-drift linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    .space-bg__rings {
+      animation: space-rings-turn linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  /* Fallback (components/space/ScrollFx.tsx sets --scroll-p from 0 to 1). */
+  .no-sda :is(.space-bg__layer, .space-bg__nebula) {
+    translate: 0 calc(var(--scroll-p, 0) * var(--travel) * -1);
+  }
+
+  .no-sda .space-bg__rings {
+    rotate: calc(var(--scroll-p, 0) * 70deg);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero                                                                */
+/* ------------------------------------------------------------------ */
+
+.space-theme .hero-stage {
+  background: transparent;
+}
+
+/* Ambient film and its still, fading into the backdrop at the bottom. */
+.hero-media {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(to bottom, black 45%, transparent 92%);
+}
+
+.hero-media {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .hero-media {
+    display: block;
+  }
+}
+
+.hero-media :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-media video:not([src]) {
+  display: none;
+}
+
+/* A planet's horizon along the foot of the hero: one very large disc, of
+ * which only the top edge shows, with the atmosphere as its glow. */
+.hero-horizon {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: max(150vw, 90rem);
+  aspect-ratio: 1;
+  translate: -50% 89%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 0%,
+    oklch(58% 0.17 240) 0%,
+    oklch(33% 0.14 252) 7%,
+    oklch(17% 0.07 262) 22%,
+    oklch(10% 0.035 268) 45%
+  );
+  box-shadow:
+    0 0 0 1px oklch(88% 0.09 225 / 0.55),
+    0 -4px 34px 2px oklch(77% 0.13 235 / 0.6),
+    0 -24px 140px 24px oklch(55% 0.17 245 / 0.4),
+    inset 0 20px 50px -12px oklch(88% 0.09 225 / 0.5);
+  pointer-events: none;
+}
+
+@keyframes hero-horizon-rise {
+  to {
+    translate: -50% 80%;
+  }
+}
+
+@keyframes hero-content-leave {
+  to {
+    opacity: 0;
+    translate: 0 -5rem;
+  }
+}
+
+@keyframes hero-visual-leave {
+  to {
+    opacity: 0;
+    translate: 0 -9rem;
+    scale: 0.92;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .space-theme .hero-stage {
+      view-timeline: --hero block;
+    }
+
+    /* As the hero scrolls away the planet rises to meet the next section,
+     * and the copy and the orbit lift off at different speeds. */
+    .hero-horizon {
+      animation: hero-horizon-rise linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+
+    .space-theme .hero-copy {
+      animation: hero-content-leave linear both;
+      animation-timeline: --hero;
+      animation-range: exit 10% exit 75%;
+    }
+
+    .space-theme .hero-orbit {
+      animation: hero-visual-leave linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 85%;
+    }
+  }
+}
+
+/* Orbit scene on the dark sky: the core becomes the Orbitra planet. */
+.space-theme .orbit-rings circle:not([fill^='url']) {
+  stroke: oklch(77% 0.13 235 / 0.5);
+}
+
+.space-theme .orbit-core {
+  border: 0;
+  background: url('/space/planet-orbitra.webp') center / 126% no-repeat;
+  box-shadow: 0 0 60px oklch(77% 0.13 235 / 0.45);
+  color: oklch(100% 0 0);
+  text-shadow: 0 1px 8px oklch(0% 0 0 / 0.7);
+}
+
+.space-theme .orbit-core svg {
+  color: oklch(100% 0 0);
+  filter: drop-shadow(0 1px 6px oklch(0% 0 0 / 0.6));
+}
+
+.space-theme .orbit-dot {
+  box-shadow:
+    0 0 0 1cqi oklch(77% 0.13 235 / 0.25),
+    0 0 18px oklch(77% 0.13 235 / 0.9);
+}
+
+.space-theme .orbit-card {
+  border-color: oklch(100% 0 0 / 0.7);
+  box-shadow:
+    0 0 0 1px oklch(77% 0.13 235 / 0.25),
+    0 14px 40px oklch(0% 0 0 / 0.5),
+    0 0 50px oklch(77% 0.13 235 / 0.18);
+}
+
+/* ------------------------------------------------------------------ */
+/* Planets and moons behind sections (components/space/SpaceBody.tsx)   */
+/* ------------------------------------------------------------------ */
+
+.space-body {
+  position: absolute;
+  z-index: -1;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+@keyframes space-body-drift {
+  from {
+    translate: 0 var(--shift);
+    rotate: calc(var(--spin) * -1);
+  }
+  to {
+    translate: 0 calc(var(--shift) * -1);
+    rotate: var(--spin);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .space-body {
+      animation: space-body-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Sliding banner (components/space/ScrollBanner.tsx)                   */
+/* ------------------------------------------------------------------ */
+
+.scroll-banner {
+  overflow: hidden;
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+  border-block-start: 1px solid var(--color-rule);
+}
+
+.scroll-banner__track {
+  display: flex;
+  width: max-content;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+  translate: -8% 0;
+}
+
+.scroll-banner--reverse .scroll-banner__track {
+  translate: -30% 0;
+}
+
+.scroll-banner__word {
+  display: flex;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 9vw, 7.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px oklch(77% 0.13 235 / 0.6);
+}
+
+.scroll-banner__word:nth-child(3n + 1) {
+  color: oklch(97% 0.008 240 / 0.9);
+  -webkit-text-stroke: 0;
+}
+
+/* A small orbit mark between the words. */
+.scroll-banner__word::after {
+  content: '';
+  width: 0.22em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0.3em var(--space-glow);
+}
+
+@keyframes scroll-banner-slide {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: -32% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .scroll-banner {
+      view-timeline: --banner block;
+    }
+
+    .scroll-banner__track {
+      animation: scroll-banner-slide linear both;
+      animation-timeline: --banner;
+      animation-range: cover 0% cover 100%;
+    }
+
+    .scroll-banner--reverse .scroll-banner__track {
+      animation-direction: reverse;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Content rising into view                                            */
+/* ------------------------------------------------------------------ */
+
+@keyframes space-reveal {
+  from {
+    opacity: 0;
+    translate: 0 4rem;
+    scale: 0.95;
+  }
+}
+
+/* The story film grows into place, like a screen coming into focus. */
+@keyframes space-screen-in {
+  from {
+    opacity: 0.35;
+    scale: 0.84;
+  }
+}
+
+/* Work screenshots slide inside their frames as the card passes. */
+@keyframes space-media-pan {
+  from {
+    translate: 0 1.75rem;
+  }
+  to {
+    translate: 0 -1rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .space-theme .scroll-reveal,
+    .space-theme .scroll-reveal-stagger > * {
+      animation-name: space-reveal;
+      animation-range:
+        entry calc(var(--reveal-delay, 0) * 100%)
+        entry calc(75% + var(--reveal-delay, 0) * 100%);
+    }
+
+    .space-theme .story-video {
+      animation: space-screen-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 38%;
+    }
+
+    .space-theme .project-media > * {
+      animation: space-media-pan linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+
+  /* Fallback: rise once, when first seen. */
+  .no-sda .space-theme :is(.scroll-reveal, .scroll-reveal-stagger > *) {
+    opacity: 0;
+    translate: 0 3rem;
+    transition:
+      opacity 0.7s var(--ease-out),
+      translate 0.7s var(--ease-out);
+  }
+
+  .no-sda .space-theme :is(.scroll-reveal, .scroll-reveal-stagger > *).is-inview {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Surfaces                                                            */
+/* ------------------------------------------------------------------ */
+
+/* Cards: a faint sheen at rest, an orbit-blue edge and glow on hover. */
+.space-theme :is(article, aside, dl, .space-card) {
+  background-image: linear-gradient(180deg, oklch(100% 0 0 / 0.045), transparent 42%);
+}
+
+.space-theme article {
+  transition:
+    border-color var(--dur-base),
+    box-shadow var(--dur-base),
+    translate var(--dur-base) var(--ease-out);
+}
+
+.space-theme article:hover {
+  border-color: oklch(77% 0.13 235 / 0.55);
+  box-shadow:
+    0 0 0 1px oklch(77% 0.13 235 / 0.2),
+    0 24px 60px oklch(0% 0 0 / 0.45),
+    0 0 70px oklch(77% 0.13 235 / 0.14);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .space-theme article:hover {
+    translate: 0 -4px;
+  }
+}
+
+/* Section headings carry a soft light, as if lit from the planet below. */
+.space-theme :is(h1, h2) {
+  text-shadow: 0 0 42px oklch(77% 0.13 235 / 0.28);
+}
+
+.space-theme .section-eyebrow {
+  display: inline-flex;
+  gap: 0.625rem;
+  align-items: center;
+}
+
+.space-theme .section-eyebrow::before {
+  content: '';
+  width: 0.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 12px var(--space-glow);
+}
+
+/* Nav pill and footer. */
+.space-theme .site-nav {
+  border: 1px solid oklch(100% 0 0 / 0.09);
+  background: oklch(12.5% 0.035 266 / 0.62);
+}
+
+.space-theme .site-nav::after {
+  box-shadow: 0 8px 32px oklch(0% 0 0 / 0.5);
+}
+
+.space-theme footer {
+  background: oklch(9.5% 0.03 268 / 0.72);
+}
+
+.space-theme .mobile-cta-bar {
+  background: oklch(12.5% 0.035 266 / 0.82);
+}
+
+.scroll-progress {
+  box-shadow: 0 0 12px var(--space-glow, transparent);
+}
+
+/* Story band and call-to-action bands: a nebula of their own. */
+.space-theme .ink-band {
+  background:
+    radial-gradient(ellipse 60% 70% at 85% 10%, oklch(45% 0.17 245 / 0.32), transparent 70%),
+    radial-gradient(ellipse 55% 60% at 5% 95%, oklch(45% 0.17 262 / 0.26), transparent 70%);
+  border-block: 1px solid var(--color-rule);
+}
+
+.space-theme .contact-stage {
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, oklch(45% 0.17 245 / 0.2), transparent 70%);
+}
+
+/* Illustration panels: the mock-ups float in a small patch of sky. */
+.space-theme .service-scene {
+  border: 1px solid var(--color-rule);
+  background:
+    url('/space/stars-mid.webp') 0 0 / 320px,
+    radial-gradient(ellipse 80% 90% at 70% 10%, oklch(45% 0.17 245 / 0.5), transparent 70%),
+    oklch(14% 0.05 264);
+}
+
+.space-theme .service-scene svg {
+  --il-badge: oklch(100% 0 0);
+  --il-badge-text: oklch(24% 0.04 260);
+  --il-caption: oklch(86% 0.025 245);
+}
+
+.space-theme .il-shadow {
+  filter: drop-shadow(0 8px 14px oklch(0% 0 0 / 0.45));
+}
+
+/* Brand logos as white marks on the dark tiles. */
+.space-theme .logo-tile {
+  background-color: oklch(100% 0 0 / 0.04);
+}
+
+.space-theme .logo-tile img:not([data-opaque]) {
+  filter: brightness(0) invert(1);
+  opacity: 0.82;
+  transition: opacity var(--dur-base);
+}
+
+.space-theme .logo-tile:hover {
+  border-color: oklch(77% 0.13 235 / 0.5);
+  box-shadow: 0 0 30px oklch(77% 0.13 235 / 0.16);
+}
+
+.space-theme .logo-tile:hover img {
+  opacity: 1;
+}
+
+/* The timeline's markers sit on the backdrop, not on a card. */
+.space-theme .timeline-node {
+  box-shadow:
+    0 0 0 4px oklch(11% 0.035 267),
+    0 0 26px var(--space-glow);
+}
+
+.space-theme .timeline::after {
+  box-shadow: 0 0 14px var(--space-glow);
+}
+
+.space-theme .project-media {
+  background:
+    url('/space/stars-far.webp') 0 0 / 300px,
+    radial-gradient(ellipse 90% 90% at 50% 100%, oklch(45% 0.17 245 / 0.4), transparent 70%),
+    oklch(14% 0.05 264);
+}
+
+/* Fields on the dark form. */
+.space-theme .form-field {
+  background: oklch(100% 0 0 / 0.04);
+}

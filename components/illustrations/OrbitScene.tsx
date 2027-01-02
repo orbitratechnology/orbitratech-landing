@@ -134,7 +134,7 @@ export function OrbitScene({ className }: { className?: string }) {
         {SATELLITES.map((satellite) => (
           <div key={satellite.label} className='orbit-arm' style={phaseStyle(satellite.phase)}>
             <div className='orbit-sat' style={phaseStyle(satellite.phase)}>
-              <div className='orbit-card'>
+              <div className='orbit-card light-surface'>
                 {satellite.mini}
                 <span className='orbit-card__label'>{satellite.label}</span>
               </div>

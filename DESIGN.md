@@ -11,7 +11,7 @@
 - Single-minded proposition: Orbitra builds focused digital products around real work, real communities, and the details generic software misses.
 - Archetype (optional): Creator
 - References: admire Stripe and Linear for hierarchy and product-first explanation; avoid generic SaaS hero templates, stock imagery, and decorative dashboards
-- Mode: light | Density: airy with balanced detail
+- Mode: dark space theme on marketing and product pages (see Space theme), light on legal and docs pages | Density: airy with balanced detail
 - Constraints: Next.js App Router, RSC-first pages, client animation only in leaf components, WCAG 2.2 AA, no fabricated metrics or product claims
 
 ## Homepage and service pages (2027-01)
@@ -24,6 +24,18 @@
 - Motion: CSS only on these pages. Scroll-driven reveals and scene assembly (`animation-timeline: view()`), the timeline fill, and hover lifts. The hero orbit is the one thing that moves on its own, so it has a pause control. All of it is inside `prefers-reduced-motion: no-preference`, and every resting state is the finished state.
 - Generated media: the story film (`public/video`, built by `scripts/render-story-video.mjs` from `scripts/story-video/scene.html`) and the social cards (`public/og`, built by `scripts/render-og.mjs`). Re-render them when their copy changes.
 - Section copy lives in `lib/home-content.ts` (`SECTION_COPY`, `STORY`, `HOW_IT_WORKS_STEPS`) so the page and its markdown twin cannot drift.
+
+## Space theme (2027-01)
+
+- Where: the homepage, the four service pages, and the Callnet, Worknet and Hermade product pages, each wrapped in `<SpaceTheme>` (`components/space`). GemFort keeps its own dark look. Legal and docs pages stay light: they are documents to read.
+- Why space: the name and the logo are an orbit. The client's business is the planet; what Orbitra builds is what orbits it.
+- Mode: dark. `.space-theme` in `tokens.css` swaps the colour tokens, so components need no dark styles of their own. Use `.light-surface` on anything that must stay a light "screen" (the UI mock-ups in the illustrations). Text tokens keep at least 4.5:1 on the sky and on cards.
+- Backdrop: a fixed scene behind every section (`SpaceBackdrop`): nebulae, three star layers and the logo's orbit rings. Sections are transparent windows onto it; cards are the solid surfaces.
+- Depth: each backdrop layer travels a different distance over the page (far stars least, nebulae most). Planets and moons behind sections (`SpaceBody`) drift against the scroll. The hero ends in a planet's horizon that rises as the hero scrolls away, while the copy and the orbit lift off at different speeds.
+- Scroll effects: content rises into view, illustration parts assemble, the timeline fills, the story film grows into place, work screenshots pan inside their frames, and the outlined banners slide sideways. All are tied to the scroll position, so nothing moves unless the visitor scrolls. `ScrollFx` gives Safari before 26 and Firefox before 159 the rise-into-view and the backdrop parallax.
+- Motion that runs by itself: only the hero orbit and the hero's ambient film, which share the hero's pause control. The film loads after the page, on screens 768px and wider, never with reduced motion or data saver on.
+- Artwork: generated from code with fixed seeds, not photographed or bought. `node scripts/render-space-art.mjs` writes the nebulae, star tiles, planets and hero film into `public/space`. Keep new artwork in the logo's blues; no other hues.
+- Performance rules: backdrop images are small WebP tiles or opaque images blended with `screen`; the one image visible at load is preloaded; nothing in the backdrop is an animated `filter` or `backdrop-filter`.
 
 ## Aesthetic
 
@@ -95,7 +107,7 @@
 
 - Mode: product logos plus hand-built CSS diagrams based on each product's real audience and workflow
 - Rules: use real local assets, keep diagrams legible without color, and give decorative elements `aria-hidden`
-- Avoid: stock people, generic floating orbs, glassmorphism, abstract gradient blobs, and one diagram reused for every product
+- Avoid: stock people, stock space photography, glassmorphism, and one diagram reused for every product. Planets, nebulae and stars come only from `scripts/space-art`, in the brand blues
 - Text-over-image contrast: copy sits on paper or ink surfaces with AA contrast
 
 ## Dark mode (if in scope)
@@ -145,6 +157,7 @@
 
 ## Changelog
 
+- 2027-01-02: space theme. Dark deep-space palette, fixed parallax backdrop, planet horizon and ambient film in the hero, generated planets behind sections, sliding banners, stronger scroll effects with a fallback script, and dark social cards. Applied to the homepage, service pages and product pages.
 - 2027-01-02: homepage and service pages redesigned around the orbit idea. New hero scene, story band with film, mission and vision, per-service illustrations, merged process and pricing timeline, merged integrations section, founders moved into About, phone action bar, compact consent banner on phones. Removed the hero photo, the Lottie animations, the pinned services scroll, and the logo marquees.
 - 2026-10-31: unified buttons into one `.btn-*` system with softer shadows, inverse, ghost, icon, and link variants, and removed the hero glass outline button.
 - 2026-09-04: established the editorial utility direction for Worknet, GemFort, and Hermade detail pages and documented the product-specific diagram rule.

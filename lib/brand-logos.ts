@@ -4,6 +4,8 @@ export type BrandLogo = {
   src: string
   /** Optional note for screen readers / captions */
   caption?: string
+  /** The file has its own solid background, so it cannot be recoloured. */
+  opaque?: boolean
 }
 
 export const TECHNOLOGY_LOGOS: BrandLogo[] = [
@@ -43,5 +45,6 @@ export const PAYMENT_LOGOS: BrandLogo[] = [
     name: 'Polar',
     src: '/brands/polar.webp',
     caption: 'Embedded checkout',
+    opaque: true,
   },
 ]

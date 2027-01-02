@@ -1,0 +1,269 @@
+<!doctype html>
+<!--
+  Procedural space artwork for the site: nebulae, star tiles, planets, and the
+  frames of the hero's ambient film. Nothing here is a photograph or a stock
+  asset; scripts/render-space-art.mjs calls the functions below and writes the
+  results into public/space.
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html, body { margin: 0; background: #000; }
+      canvas { display: block; }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script>
+      // ---- seeded value noise -------------------------------------------
+      function rng(seed) {
+        let s = seed >>> 0;
+        return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+      }
+      function makeNoise(seed) {
+        const r = rng(seed);
+        const perm = new Uint8Array(512);
+        const p = Array.from({ length: 256 }, (_, i) => i);
+        for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+        for (let i = 0; i < 512; i++) perm[i] = p[i & 255];
+        const vals = Float32Array.from({ length: 256 }, () => r());
+        const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+        const noise = (x, y) => {
+          const xi = Math.floor(x), yi = Math.floor(y);
+          const xf = x - xi, yf = y - yi;
+          const h = (a, b) => vals[perm[(perm[a & 255] + b) & 255]];
+          const u = fade(xf), v = fade(yf);
+          const a = h(xi, yi), b = h(xi + 1, yi), c = h(xi, yi + 1), d = h(xi + 1, yi + 1);
+          return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+        };
+        return (x, y, octaves = 5) => {
+          let sum = 0, amp = 0.5, freq = 1, norm = 0;
+          for (let o = 0; o < octaves; o++) { sum += amp * noise(x * freq, y * freq); norm += amp; amp *= 0.5; freq *= 2.02; }
+          return sum / norm;
+        };
+      }
+      const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+      const mix = (a, b, t) => a + (b - a) * t;
+      const mix3 = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+
+      function canvas(w, h) {
+        const c = document.getElementById('c');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+        return [c, ctx];
+      }
+      const offscreen = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+
+      // ---- nebula ---------------------------------------------------------
+      // Brand blues with cyan and a little indigo, fading out at the edges.
+      function drawNebula(ctx, w, h, seed, { strength = 1, palette } = {}) {
+        const fbm = makeNoise(seed);
+        const img = ctx.createImageData(w, h);
+        const cols = palette ?? [[12, 40, 120], [22, 110, 210], [70, 200, 245], [92, 70, 210]];
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const px = (x / w) * 3.2, py = (y / w) * 3.2;
+            const q = fbm(px + 3.1, py + 7.7, 4);
+            const r = fbm(px * 1.3 + q * 2.4 + 11.3, py * 1.3 + q * 2.4 + 2.9, 4);
+            const v = fbm(px * 0.9 + r * 2.2, py * 0.9 + r * 2.2, 5);
+            let c = mix3(cols[0], cols[1], smooth(0.3, 0.7, q));
+            c = mix3(c, cols[2], smooth(0.55, 0.8, r) * 0.8);
+            c = mix3(c, cols[3], smooth(0.5, 0.75, fbm(px * 0.6 + 40, py * 0.6 + 9, 3)) * 0.55);
+            // Fade to nothing at the edges so the image can sit anywhere.
+            const ex = Math.min(x, w - x) / (w * 0.28), ey = Math.min(y, h - y) / (h * 0.3);
+            const edge = smooth(0, 1, Math.min(ex, ey));
+            const a = smooth(0.42, 0.78, v) * edge * strength;
+            const i = (y * w + x) * 4;
+            img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2];
+            img.data[i + 3] = Math.round(255 * Math.min(1, a) * 0.85);
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      // ---- stars ----------------------------------------------------------
+      // A tile that repeats without a seam: stars near an edge are drawn again
+      // on the opposite side.
+      function drawStars(ctx, size, seed, { count, minR, maxR, glow = 0, bright = 1 }) {
+        const r = rng(seed);
+        for (let n = 0; n < count; n++) {
+          const x = r() * size, y = r() * size;
+          const rad = minR + Math.pow(r(), 2.2) * (maxR - minR);
+          const alpha = (0.35 + r() * 0.65) * bright;
+          const tint = r();
+          const col = tint < 0.7 ? '255,255,255' : tint < 0.9 ? '170,215,255' : '255,232,200';
+          for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) {
+            const cx = x + dx, cy = y + dy;
+            if (cx < -20 || cx > size + 20 || cy < -20 || cy > size + 20) continue;
+            if (glow) {
+              const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad * glow);
+              g.addColorStop(0, `rgba(${col},${alpha * 0.5})`);
+              g.addColorStop(1, `rgba(${col},0)`);
+              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, rad * glow, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.fillStyle = `rgba(${col},${alpha})`;
+            ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+      const STAR_LAYERS = {
+        far: { seed: 11, count: 170, minR: 0.35, maxR: 0.9, bright: 0.75 },
+        mid: { seed: 23, count: 60, minR: 0.5, maxR: 1.35, glow: 3, bright: 0.9 },
+        near: { seed: 37, count: 14, minR: 0.9, maxR: 1.9, glow: 5 },
+      };
+
+      // ---- planets --------------------------------------------------------
+      function drawPlanet(ctx, size, { seed, palette, bands = 5, warp = 0.9, light = [-0.55, -0.6, 0.58], atmosphere = [120, 200, 255], ring = null, scale = 0.4 }) {
+        const fbm = makeNoise(seed);
+        const c = size / 2, R = size * scale;
+        const L = light, ln = Math.hypot(...L); L[0] /= ln; L[1] /= ln; L[2] /= ln;
+        const img = ctx.createImageData(size, size);
+        const put = (i, r, g, b, a) => {
+          // "over" compositing onto what is already in this pixel
+          const a0 = img.data[i + 3] / 255, a1 = a;
+          const out = a1 + a0 * (1 - a1);
+          if (out <= 0) return;
+          img.data[i] = (r * a1 + img.data[i] * a0 * (1 - a1)) / out;
+          img.data[i + 1] = (g * a1 + img.data[i + 1] * a0 * (1 - a1)) / out;
+          img.data[i + 2] = (b * a1 + img.data[i + 2] * a0 * (1 - a1)) / out;
+          img.data[i + 3] = out * 255;
+        };
+        const ringAt = (x, y) => {
+          if (!ring) return null;
+          // Rotate into the ring's plane, then squash to an ellipse.
+          const dx = x - c, dy = y - c;
+          const ca = Math.cos(ring.tilt), sa = Math.sin(ring.tilt);
+          const rx = dx * ca + dy * sa, ry = (-dx * sa + dy * ca) / ring.squash;
+          const d = Math.hypot(rx, ry) / R;
+          if (d < ring.inner || d > ring.outer) return null;
+          const t = (d - ring.inner) / (ring.outer - ring.inner);
+          const band = 0.45 + 0.55 * fbm(t * 9 + 3, 0.5, 3);
+          const a = smooth(0, 0.08, t) * smooth(1, 0.9, t) * band * ring.alpha;
+          return { a, front: -dx * sa + dy * ca > 0, col: mix3(ring.colors[0], ring.colors[1], t) };
+        };
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const i = (y * size + x) * 4;
+            const nx = (x - c) / R, ny = (y - c) / R, d2 = nx * nx + ny * ny;
+            const rg = ringAt(x, y);
+            if (rg && !rg.front) put(i, rg.col[0], rg.col[1], rg.col[2], rg.a);
+            if (d2 <= 1.0) {
+              const nz = Math.sqrt(1 - d2);
+              const u = Math.atan2(nx, nz), v = Math.asin(ny);
+              const w1 = fbm(u * 1.6 + 5, v * 3.2 + 1, 4);
+              const t = v * bands * 0.5 + (w1 - 0.5) * warp * 2 + fbm(u * 3 + 20, v * 6 + 8, 4) * 0.6;
+              const k = (Math.sin(t * Math.PI) + 1) / 2;
+              let col = mix3(palette[0], palette[1], k);
+              col = mix3(col, palette[2], smooth(0.55, 0.85, fbm(u * 2.4 + 50, v * 2.4 + 13, 5)) * 0.75);
+              const diff = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
+              const shade = 0.05 + Math.pow(diff, 0.85) * 1.05;
+              const fres = Math.pow(1 - nz, 2.6);
+              const r = col[0] * shade + atmosphere[0] * fres * (0.15 + diff) * 0.9;
+              const g = col[1] * shade + atmosphere[1] * fres * (0.15 + diff) * 0.9;
+              const b = col[2] * shade + atmosphere[2] * fres * (0.15 + diff) * 0.9;
+              const aa = smooth(1, 1 - 2.5 / R, Math.sqrt(d2));
+              put(i, Math.min(255, r), Math.min(255, g), Math.min(255, b), aa);
+            } else {
+              // Atmosphere glow, stronger on the lit side.
+              const d = Math.sqrt(d2) - 1;
+              const lit = Math.max(0, (nx * L[0] + ny * L[1]) / Math.sqrt(d2)) * 0.8 + 0.2;
+              const a = Math.exp(-d * 16) * 0.55 * lit;
+              if (a > 0.003) put(i, atmosphere[0], atmosphere[1], atmosphere[2], a);
+            }
+            if (rg && rg.front) put(i, rg.col[0], rg.col[1], rg.col[2], rg.a);
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      const PLANETS = {
+        // The Orbitra planet: the blues of the logo, with a bright cloud swirl.
+        orbitra: { size: 900, seed: 7, palette: [[10, 52, 150], [28, 124, 226], [170, 226, 255]], bands: 4, warp: 1.1, atmosphere: [110, 200, 255] },
+        moon: { size: 420, seed: 19, palette: [[120, 136, 170], [196, 208, 232], [88, 100, 132]], bands: 9, warp: 1.6, atmosphere: [190, 215, 255], light: [-0.7, -0.45, 0.55] },
+        ringed: { size: 760, seed: 31, scale: 0.205, palette: [[36, 44, 132], [70, 110, 220], [120, 210, 240]], bands: 7, warp: 0.5, atmosphere: [140, 170, 255],
+          ring: { tilt: -0.42, squash: 0.3, inner: 1.35, outer: 2.25, alpha: 0.8, colors: [[150, 200, 255], [90, 110, 220]] } },
+      };
+
+      // ---- public API -----------------------------------------------------
+      window.render = (kind, name) => {
+        if (kind === 'nebula') {
+          // Drawn on black and saved without alpha (a fraction of the size);
+          // the page lays it over the backdrop with `mix-blend-mode: screen`.
+          const [layer, layerCtx] = offscreen(1200, 750);
+          drawNebula(layerCtx, 1200, 750, name === 'a' ? 101 : 202, name === 'a' ? {} : { palette: [[14, 30, 110], [40, 90, 220], [110, 120, 240], [40, 180, 230]] });
+          const [c, ctx] = canvas(1200, 750);
+          ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 1200, 750);
+          ctx.drawImage(layer, 0, 0);
+          return c.toDataURL('image/png');
+        }
+        if (kind === 'stars') {
+          const [c, ctx] = canvas(512, 512);
+          drawStars(ctx, 512, STAR_LAYERS[name].seed, STAR_LAYERS[name]);
+          return c.toDataURL('image/png');
+        }
+        if (kind === 'planet') {
+          const spec = PLANETS[name];
+          const [c, ctx] = canvas(spec.size, spec.size);
+          drawPlanet(ctx, spec.size, { ...spec });
+          return c.toDataURL('image/png');
+        }
+      };
+
+      // ---- hero film ------------------------------------------------------
+      // A seamless loop: each star layer travels a whole number of tiles, and
+      // the nebulae sway on sine waves, so the last frame meets the first.
+      const FILM = { width: 1280, height: 720, seconds: 12 };
+      let film = null;
+      window.prepareFilm = () => {
+        const layer = (name, scale) => {
+          const [c, ctx] = offscreen(512, 512);
+          drawStars(ctx, 512, STAR_LAYERS[name].seed + 100, STAR_LAYERS[name]);
+          return { c, size: 512 * scale };
+        };
+        const neb = (seed, opts) => { const [c, ctx] = offscreen(960, 600); drawNebula(ctx, 960, 600, seed, opts); return c; };
+        film = {
+          stars: [
+            { ...layer('far', 0.5), tiles: 1 },
+            { ...layer('mid', 1), tiles: 1 },
+            { ...layer('near', 1.5), tiles: 1 },
+          ],
+          nebulae: [neb(101, {}), neb(303, { palette: [[14, 30, 110], [40, 90, 220], [110, 120, 240], [40, 180, 230]] })],
+        };
+        canvas(FILM.width, FILM.height);
+        return FILM;
+      };
+      window.drawFilm = (t) => {
+        const { width: w, height: h, seconds } = FILM;
+        const ctx = document.getElementById('c').getContext('2d');
+        const p = (t % seconds) / seconds, tau = Math.PI * 2;
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#050a1c'); bg.addColorStop(1, '#0a1230');
+        ctx.globalAlpha = 1; ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+        // nebulae
+        ctx.globalAlpha = 0.55 + 0.12 * Math.sin(p * tau);
+        ctx.drawImage(film.nebulae[0], -160 + 40 * Math.sin(p * tau), -120 + 18 * Math.cos(p * tau), 1500, 940);
+        ctx.globalAlpha = 0.42 + 0.14 * Math.sin(p * tau + 2);
+        ctx.drawImage(film.nebulae[1], 180 - 46 * Math.sin(p * tau + 1), 40 + 22 * Math.cos(p * tau + 1), 1400, 880);
+        // stars
+        ctx.globalAlpha = 1;
+        for (const s of film.stars) {
+          const off = -p * s.size * s.tiles;
+          for (let x = off - s.size; x < w; x += s.size) for (let y = 0; y < h; y += s.size) ctx.drawImage(s.c, x, y, s.size, s.size);
+        }
+        // two shooting stars
+        for (const shot of [{ at: 0.18, x: 860, y: 90, len: 260 }, { at: 0.63, x: 420, y: 150, len: 200 }]) {
+          const k = (p - shot.at) / 0.07;
+          if (k < 0 || k > 1) continue;
+          const hx = shot.x - k * 340, hy = shot.y + k * 150;
+          const g = ctx.createLinearGradient(hx, hy, hx + shot.len * 0.92, hy - shot.len * 0.4);
+          const a = Math.sin(k * Math.PI);
+          g.addColorStop(0, `rgba(255,255,255,${0.95 * a})`); g.addColorStop(1, 'rgba(140,200,255,0)');
+          ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + shot.len * 0.92, hy - shot.len * 0.4); ctx.stroke();
+        }
+      };
+    </script>
+  </body>
+</html>

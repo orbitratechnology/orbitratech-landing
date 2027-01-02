@@ -102,7 +102,8 @@ function LogoGroup({ title, note, logos }: { title: string; note: string; logos:
                   alt={logo.name}
                   width={120}
                   height={48}
-                  className='max-h-8 w-auto object-contain'
+                  className='max-h-8 w-auto rounded-md object-contain'
+                  data-opaque={logo.opaque ? '' : undefined}
                 />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element

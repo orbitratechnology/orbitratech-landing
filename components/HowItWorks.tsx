@@ -10,6 +10,7 @@ import {
 import { cn } from '@/lib/utils';
 import { ScrollReveal } from './motion/ScrollReveal';
 import { SectionHeader } from './SectionHeader';
+import { SpaceBody } from './space/SpaceBody';
 
 const STEP_ICONS: LucideIcon[] = [MessageCircle, FileCheck2, Hammer, Rocket];
 
@@ -70,7 +71,8 @@ export default function HowItWorks() {
     <section
       id='pricing'
       className='deferred-section relative scroll-mt-28 border-t border-[var(--color-rule)] bg-[var(--color-paper-2)] py-20 md:py-28'>
-      <div className='container mx-auto max-w-6xl px-6'>
+      <SpaceBody body='moon' shift={120} spin={-12} className='top-10 right-[4%] w-28 opacity-70 md:w-40' />
+      <div className='container relative mx-auto max-w-6xl px-6'>
         <SectionHeader {...SECTION_COPY.pricing} />
 
         <div className='grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-12'>

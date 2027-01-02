@@ -14,6 +14,7 @@ import { SITE_URL } from '@/lib/constants';
 import { MISSION, STORY, STORY_VIDEO, VISION } from '@/lib/home-content';
 import { ScrollReveal } from './motion/ScrollReveal';
 import { SectionHeader } from './SectionHeader';
+import { SpaceBody } from './space/SpaceBody';
 import { StoryVideo } from './StoryVideo';
 
 const BEFORE_ICONS: LucideIcon[] = [MessageCircle, Table2, Globe];
@@ -43,6 +44,7 @@ export default function Story() {
         type='application/ld+json'
         dangerouslySetInnerHTML={{ __html: JSON.stringify(videoJsonLd) }}
       />
+      <SpaceBody body='moon' shift={140} spin={14} className='top-[38%] -left-16 w-40 opacity-80 md:w-56 lg:-left-10' />
       <div className='container relative mx-auto max-w-6xl px-6'>
         <div className='grid items-center gap-10 lg:grid-cols-2 lg:gap-14'>
           <SectionHeader

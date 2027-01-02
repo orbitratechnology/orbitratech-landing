@@ -5,13 +5,16 @@ import { CLIENT_PROJECTS } from '@/lib/client-projects';
 import { RESPONSE_TIME, SITE_NAME, WHATSAPP_URL } from '@/lib/constants';
 import { HERO, HERO_TRUST_POINTS } from '@/lib/home-content';
 import { OrbitScene } from './illustrations/OrbitScene';
+import { HeroMedia } from './space/HeroMedia';
 import { WhatsAppIcon } from './ui/whatsapp-icon';
 
 export default function Hero() {
   return (
-    <section className='hero-intro hero-stage relative overflow-hidden pt-28 pb-14 md:pt-36 md:pb-20'>
+    <section className='hero-intro hero-stage relative flex min-h-[100svh] flex-col justify-center overflow-hidden pt-28 pb-14 md:pt-36 md:pb-16'>
+      <HeroMedia />
+      <div className='hero-horizon' aria-hidden />
       <div className='container relative mx-auto grid max-w-6xl items-center gap-10 px-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12'>
-        <div className='min-w-0 text-center lg:text-left'>
+        <div className='hero-copy min-w-0 text-center lg:text-left'>
           <h1>
             <span className='hero-eyebrow mb-4 block text-sm font-semibold uppercase tracking-wide text-[var(--color-accent)]'>
               {HERO.eyebrow}
@@ -64,13 +67,13 @@ export default function Hero() {
           </ul>
         </div>
 
-        <div className='hero-visual mx-auto w-full max-w-[22rem] sm:max-w-md lg:max-w-none'>
+        <div className='hero-visual hero-orbit mx-auto w-full max-w-[22rem] sm:max-w-md lg:max-w-none'>
           <OrbitScene />
         </div>
       </div>
 
-      <div className='container relative mx-auto mt-12 max-w-6xl px-6 md:mt-16'>
-        <div className='flex flex-col items-center gap-x-8 gap-y-3 border-t border-[var(--color-rule)] pt-6 lg:flex-row'>
+      <div className='container relative mx-auto mt-12 max-w-6xl px-6 md:mt-20'>
+        <div className='flex flex-col items-center gap-x-8 gap-y-3 pt-6 lg:flex-row'>
           <p className='shrink-0 text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-ink-subtle)]'>
             Recent client work
           </p>

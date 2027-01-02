@@ -12,13 +12,10 @@
       rel="stylesheet" />
     <style>
       :root {
-        --paper: oklch(99.2% 0.006 240);
-        --tint: oklch(96% 0.025 235);
-        --ink: oklch(24% 0.04 260);
-        --ink-muted: oklch(35% 0.02 260);
-        --accent: oklch(52% 0.16 240);
-        --rule: oklch(91% 0.012 240);
-        --tint-3: oklch(80% 0.08 240);
+        --ink: oklch(97% 0.008 240);
+        --ink-muted: oklch(86% 0.025 245);
+        --accent: oklch(77% 0.13 235);
+        --rule: oklch(100% 0 0 / 0.16);
       }
       * { box-sizing: border-box; margin: 0; }
       body {
@@ -29,8 +26,18 @@
         font-family: 'Inter', sans-serif;
         color: var(--ink);
         background:
-          radial-gradient(ellipse 55% 75% at 84% 50%, var(--tint), transparent 70%),
-          var(--paper);
+          url('../../public/space/stars-mid.webp') 0 0 / 420px,
+          url('../../public/space/stars-far.webp') 0 0 / 320px,
+          radial-gradient(ellipse 70% 90% at 82% 45%, oklch(40% 0.16 250 / 0.75), transparent 70%),
+          linear-gradient(180deg, oklch(10% 0.035 268), oklch(14% 0.05 263));
+      }
+      /* The planet's horizon along the foot of the card. */
+      body::after {
+        content: '';
+        position: absolute; left: 50%; bottom: 0; width: 2200px; aspect-ratio: 1;
+        translate: -50% 96.5%; border-radius: 50%;
+        background: radial-gradient(circle at 50% 0%, oklch(58% 0.17 240), oklch(20% 0.08 262) 12%);
+        box-shadow: 0 0 0 1px oklch(88% 0.09 225 / 0.6), 0 -4px 40px 2px oklch(77% 0.13 235 / 0.65), 0 -24px 140px 24px oklch(55% 0.17 245 / 0.4);
       }
       .brand {
         position: absolute; left: 72px; top: 60px;
@@ -58,19 +65,21 @@
       .core {
         position: absolute; left: 150px; top: 150px; width: 140px; height: 140px;
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-        border-radius: 50%; background: white; border: 1px solid var(--rule);
-        box-shadow: 0 0 0 10px oklch(100% 0 0 / 0.6), 0 20px 50px oklch(45% 0.17 240 / 0.22);
+        border-radius: 50%; color: white;
+        background: url('../../public/space/planet-orbitra.webp') center / 126% no-repeat;
+        box-shadow: 0 0 70px oklch(77% 0.13 235 / 0.5);
+        text-shadow: 0 1px 8px oklch(0% 0 0 / 0.7);
         font: 700 16px 'Poppins', sans-serif;
       }
-      .core svg { position: static; width: 44px; height: 44px; color: var(--accent); }
+      .core svg { position: static; width: 44px; height: 44px; color: white; }
       .chip {
         position: absolute; translate: -50% -50%;
         padding: 12px 22px; border-radius: 999px; white-space: nowrap;
-        background: white; border: 1px solid var(--rule);
-        box-shadow: 0 10px 28px oklch(24% 0.04 260 / 0.1);
+        background: white; color: oklch(24% 0.04 260);
+        box-shadow: 0 14px 40px oklch(0% 0 0 / 0.5), 0 0 40px oklch(77% 0.13 235 / 0.2);
         font: 600 20px 'Poppins', sans-serif;
       }
-      .chip.active { background: var(--accent); border-color: var(--accent); color: white; }
+      .chip.active { background: var(--accent); color: oklch(16% 0.04 262); }
     </style>
   </head>
   <body>
@@ -83,8 +92,8 @@
     <p class="foot">orbitratech.net</p>
     <div class="orbit">
       <svg viewBox="0 0 440 440">
-        <circle cx="220" cy="220" r="186" fill="none" stroke="var(--tint-3)" stroke-width="2" stroke-dasharray="3 10" stroke-linecap="round" />
-        <circle cx="220" cy="220" r="112" fill="none" stroke="var(--rule)" stroke-width="2" />
+        <circle cx="220" cy="220" r="186" fill="none" stroke="oklch(77% 0.13 235 / 0.6)" stroke-width="2" stroke-dasharray="3 10" stroke-linecap="round" />
+        <circle cx="220" cy="220" r="112" fill="none" stroke="oklch(77% 0.13 235 / 0.4)" stroke-width="2" />
         <circle cx="300" cy="142" r="9" fill="var(--accent)" />
       </svg>
       <div class="chip" data-id="website" style="left: 352px; top: 88px">Website</div>

@@ -15,6 +15,8 @@ import { ProjectCard } from '@/components/ClientWork';
 import { Timeline } from '@/components/HowItWorks';
 import { ServiceScene } from '@/components/illustrations/ServiceScenes';
 import { ScrollReveal } from '@/components/motion/ScrollReveal';
+import { SpaceBody } from '@/components/space/SpaceBody';
+import { SpaceTheme } from '@/components/space/SpaceTheme';
 import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { SERVICES } from '@/lib/services-data';
 import Nav from '@/components/Nav';
@@ -67,7 +69,7 @@ export default function ServiceLandingPage({ page }: { page: ServicePageData }) 
   };
 
   return (
-    <>
+    <SpaceTheme>
       <Nav />
       <main id='content' tabIndex={-1} className='min-w-0 outline-none'>
         {[serviceJsonLd, breadcrumbJsonLd, faqJsonLd].map((schema) => (
@@ -77,9 +79,10 @@ export default function ServiceLandingPage({ page }: { page: ServicePageData }) 
             dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
           />
         ))}
-        <section className='hero-intro hero-stage border-b border-[var(--color-rule)] pt-28 pb-16 md:pt-36 md:pb-24'>
-          <div className='container mx-auto grid max-w-6xl items-center gap-10 px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14'>
-            <div className='min-w-0'>
+        <section className='hero-intro hero-stage relative overflow-hidden pt-28 pb-24 md:pt-36 md:pb-36'>
+          <div className='hero-horizon' aria-hidden />
+          <div className='container relative mx-auto grid max-w-6xl items-center gap-10 px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14'>
+            <div className='hero-copy min-w-0'>
               <nav aria-label='Breadcrumb' className='hero-eyebrow mb-6 text-sm text-[var(--color-ink-muted)]'>
                 <ol className='flex flex-wrap items-center gap-2'>
                   <li><Link href='/' className='hover:text-[var(--color-accent)]'>Home</Link></li>
@@ -113,15 +116,16 @@ export default function ServiceLandingPage({ page }: { page: ServicePageData }) 
               </p>
             </div>
             {sceneId ? (
-              <div className='hero-visual scene-host rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-3 shadow-[0_1px_2px_var(--color-shadow-soft),0_20px_50px_var(--color-shadow)]'>
+              <div className='hero-visual hero-orbit scene-host rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-3 shadow-[0_1px_2px_var(--color-shadow-soft),0_20px_50px_var(--color-shadow)]'>
                 <ServiceScene id={sceneId} />
               </div>
             ) : null}
           </div>
         </section>
 
-        <section className='py-16 md:py-24'>
-          <div className='container mx-auto grid max-w-6xl gap-10 px-6 lg:grid-cols-[0.8fr_1.2fr]'>
+        <section className='relative overflow-hidden py-16 md:py-24'>
+          <SpaceBody body='moon' shift={110} spin={12} className='top-6 -right-10 w-32 opacity-75 md:w-44' />
+          <div className='container relative mx-auto grid max-w-6xl gap-10 px-6 lg:grid-cols-[0.8fr_1.2fr]'>
             <ScrollReveal>
               <p className='section-eyebrow mb-3'>Who this is for</p>
               <h2 className={H2_CLASS}>{page.audience.buyers}</h2>
@@ -180,8 +184,9 @@ export default function ServiceLandingPage({ page }: { page: ServicePageData }) 
           </div>
         </section>
 
-        <section id='pricing' className='scroll-mt-28 border-t border-[var(--color-rule)] bg-[var(--color-paper-2)] py-16 md:py-24'>
-          <div className='container mx-auto grid max-w-6xl gap-10 px-6 lg:grid-cols-[0.8fr_1.2fr]'>
+        <section id='pricing' className='relative scroll-mt-28 overflow-hidden border-t border-[var(--color-rule)] bg-[var(--color-paper-2)] py-16 md:py-24'>
+          <SpaceBody body='ringed' shift={100} spin={-8} className='-bottom-10 -left-28 w-72 opacity-80 md:w-96' />
+          <div className='container relative mx-auto grid max-w-6xl gap-10 px-6 lg:grid-cols-[0.8fr_1.2fr]'>
             <ScrollReveal>
               <p className='section-eyebrow mb-3'>Pricing</p>
               <h2 className={H2_CLASS}>A fixed price for a written scope</h2>
@@ -280,8 +285,9 @@ export default function ServiceLandingPage({ page }: { page: ServicePageData }) 
           </div>
         </section>
 
-        <section className='ink-band py-16 md:py-24'>
-          <div className='container mx-auto max-w-4xl px-6 text-center'>
+        <section className='ink-band relative overflow-hidden py-16 md:py-24'>
+          <SpaceBody body='orbitra' shift={120} spin={10} className='-top-10 -right-48 w-[22rem] opacity-90 md:w-[30rem]' />
+          <div className='container relative mx-auto max-w-4xl px-6 text-center'>
             <h2 className='font-[family-name:var(--font-display)] text-[length:var(--text-3xl)] font-bold tracking-tight text-[var(--color-on-ink)]'>
               Tell us what you are trying to fix
             </h2>
@@ -298,8 +304,8 @@ export default function ServiceLandingPage({ page }: { page: ServicePageData }) 
                 href={WHATSAPP_URL}
                 target='_blank'
                 rel='noopener noreferrer'
-                className='btn-cta btn-cta-lg btn-cta-fluid btn-cta-fluid-sm btn-inverse gap-2.5'>
-                <WhatsAppIcon className='h-5 w-5' aria-hidden />
+                className='btn-cta btn-cta-lg btn-cta-fluid btn-cta-fluid-sm btn-outline gap-2.5'>
+                <WhatsAppIcon className='h-5 w-5 text-[var(--color-whatsapp-strong)]' aria-hidden />
                 Ask a quick question
               </a>
             </div>
@@ -331,6 +337,6 @@ export default function ServiceLandingPage({ page }: { page: ServicePageData }) 
         </section>
       </main>
       <Footer />
-    </>
+    </SpaceTheme>
   );
 }

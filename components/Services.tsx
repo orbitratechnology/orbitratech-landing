@@ -7,13 +7,15 @@ import { SERVICE_PAGE_BY_NAME } from '@/lib/service-pages';
 import { SERVICES } from '@/lib/services-data';
 import { ScrollReveal } from './motion/ScrollReveal';
 import { SectionHeader } from './SectionHeader';
+import { SpaceBody } from './space/SpaceBody';
 
 export default function Services() {
   return (
     <section
       id='services'
       className='deferred-section deferred-section--tall relative scroll-mt-28 border-t border-[var(--color-rule)] py-20 md:py-28'>
-      <div className='container mx-auto max-w-6xl px-6'>
+      <SpaceBody body='ringed' shift={110} spin={6} className='top-6 -right-24 w-72 opacity-90 md:w-[26rem] lg:-right-16' />
+      <div className='container relative mx-auto max-w-6xl px-6'>
         <SectionHeader {...SECTION_COPY.services} />
 
         <div className='grid gap-6 md:grid-cols-2'>

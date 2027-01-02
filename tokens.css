@@ -3,7 +3,8 @@
  * paper-band: light · display-style: geometric-sans · accent-hue: cool
  */
 
-:root {
+:root,
+.light-surface {
   --color-paper: oklch(99.2% 0.006 240);
   --color-paper-2: oklch(100% 0 0);
   --color-paper-3: oklch(96.5% 0.012 240);
@@ -94,4 +95,50 @@
   --radius-lg: 1rem;
   --radius-xl: 1.25rem;
   --radius-full: 9999px;
+}
+
+/* Space theme: the dark, deep-space look of the homepage and service pages.
+ * A wrapper with `.space-theme` swaps the colour tokens, so every component
+ * inside follows without its own dark styles. Anything that must stay a
+ * light "screen" inside it (UI mock-ups in the illustrations) takes
+ * `.light-surface`, which restores the tokens above.
+ * Contrast: ink, ink-muted and ink-subtle are all >= 4.5:1 on paper and
+ * paper-2; accent is >= 4.5:1 as text, and carries dark text as a fill. */
+.space-theme,
+:root:has(.space-theme) .cookie-consent {
+  color-scheme: dark;
+
+  --color-paper: oklch(12.5% 0.035 266);
+  --color-paper-2: oklch(18% 0.045 263);
+  --color-paper-3: oklch(23.5% 0.05 262);
+  --color-surface-tint: oklch(21% 0.065 256);
+  --color-ink: oklch(97% 0.008 240);
+  --color-ink-muted: oklch(86% 0.025 245);
+  --color-ink-subtle: oklch(73% 0.03 248);
+  --color-accent: oklch(77% 0.13 235);
+  --color-accent-strong: oklch(85% 0.1 230);
+  --color-accent-muted: oklch(77% 0.13 235 / 0.14);
+  --color-focus: oklch(85% 0.1 230);
+  --color-rule: oklch(100% 0 0 / 0.11);
+  --color-success: oklch(76% 0.16 155);
+  --color-danger: oklch(74% 0.16 25);
+  --color-danger-muted: oklch(74% 0.16 25 / 0.12);
+  --color-whatsapp: oklch(76% 0.17 152);
+  --color-whatsapp-strong: oklch(84% 0.15 152);
+  --color-whatsapp-muted: oklch(76% 0.17 152 / 0.14);
+  --color-shadow: oklch(0% 0 0 / 0.45);
+  --color-shadow-soft: oklch(0% 0 0 / 0.28);
+  --color-shadow-accent: oklch(77% 0.13 235 / 0.3);
+  --color-shadow-accent-soft: oklch(77% 0.13 235 / 0.16);
+  --color-shadow-whatsapp: oklch(76% 0.17 152 / 0.3);
+  --color-shadow-whatsapp-soft: oklch(76% 0.17 152 / 0.16);
+  --shadow-cta-highlight: inset 0 1px 0 oklch(100% 0 0 / 0.35);
+
+  /* The backdrop behind everything, and the glow used on hover and focus. */
+  --space-void: oklch(9.5% 0.03 268);
+  --space-glow: oklch(77% 0.13 235 / 0.45);
+}
+
+.light-surface {
+  color-scheme: light;
 }

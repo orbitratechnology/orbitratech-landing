@@ -5,6 +5,7 @@ import { FaLinkedin, FaXTwitter } from 'react-icons/fa6';
 import { ABOUT_FACTS, FOUNDERS as FOUNDER_PROFILES, SECTION_COPY } from '@/lib/home-content';
 import { ScrollReveal } from './motion/ScrollReveal';
 import { SectionHeader } from './SectionHeader';
+import { SpaceBody } from './space/SpaceBody';
 
 const SOCIALS = {
   Bilal: [
@@ -33,7 +34,8 @@ export default function About() {
     <section
       id='about'
       className='deferred-section relative scroll-mt-28 border-t border-[var(--color-rule)] bg-[var(--color-paper-2)] py-20 md:py-28'>
-      <div className='container mx-auto max-w-6xl px-6'>
+      <SpaceBody body='ringed' shift={100} spin={-8} className='top-4 -left-28 w-64 opacity-80 md:w-80' />
+      <div className='container relative mx-auto max-w-6xl px-6'>
         <SectionHeader {...SECTION_COPY.about} />
 
         <div id='founders' className='grid scroll-mt-28 gap-6 md:grid-cols-2'>

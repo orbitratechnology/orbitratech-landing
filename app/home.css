@@ -238,6 +238,17 @@
   fill: var(--il-paper);
 }
 
+.il-text--badge {
+  font-family: var(--font-display);
+  font-weight: 600;
+  fill: var(--il-badge-text, var(--il-paper));
+}
+
+/* Text that sits on the panel itself rather than on a mock-up. */
+.il-text--caption {
+  fill: var(--il-caption, var(--color-ink-subtle));
+}
+
 .il-shadow {
   filter: drop-shadow(0 6px 10px oklch(24% 0.04 260 / 0.1));
 }
