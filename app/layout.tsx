@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Poppins } from 'next/font/google';
+import { Poppins } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import CookieConsent from '@/components/CookieConsent';
 import {
@@ -28,12 +29,19 @@ const poppins = Poppins({
   adjustFontFallback: true,
 });
 
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
+// Inter is served from this repo, not from Google Fonts: Google's copy leaves
+// out the slashed zero (`font-variant-numeric: slashed-zero` in globals.css).
+// app/fonts/inter-latin-var.woff2 is the official InterVariable (npm
+// `inter-ui`, SIL OFL, see app/fonts/Inter-LICENSE.txt) cut down with
+// fonttools to the Latin range, weights 500 to 700, and the features the site
+// uses (kerning, tabular figures, slashed zero, case forms, fractions).
+const inter = localFont({
+  src: './fonts/inter-latin-var.woff2',
+  weight: '500 700',
+  style: 'normal',
   variable: '--font-inter',
   display: 'swap',
-  adjustFontFallback: true,
+  adjustFontFallback: 'Arial',
 });
 
 export const viewport: Viewport = {

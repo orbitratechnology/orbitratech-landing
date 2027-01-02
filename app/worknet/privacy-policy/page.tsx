@@ -1,25 +1,29 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getCopyrightYear } from '@/lib/copyright-year';
+import { socialPreview } from '@/lib/page-metadata';
 
 const description =
   'Privacy Policy for Worknet - Find local help fast. Learn how we collect, use, and protect your data.';
 
+const TITLE = 'Privacy Policy | Worknet by Orbitra Tech';
+
 export const metadata: Metadata = {
-  title: { absolute: 'Privacy Policy | Worknet by Orbitra Tech' },
+  title: { absolute: TITLE },
   description,
   // Legal pages have no markdown twin; the summary is the meta description.
   other: { 'ai-summary': description },
   alternates: {
     canonical: 'https://www.orbitratech.net/worknet/privacy-policy',
   },
+  ...socialPreview(TITLE, description, 'https://www.orbitratech.net/worknet/privacy-policy'),
 };
 
 export default async function PrivacyPolicy() {
   const year = await getCopyrightYear();
 
   return (
-    <div className='min-h-dvh bg-slate-50 text-slate-900 overflow-x-hidden'>
+    <div className='min-h-dvh bg-[var(--color-paper)] text-[var(--color-ink)] overflow-x-hidden'>
       <div className='max-w-[1100px] mx-auto px-6 py-20 relative'>
         <Link
           href='/'
@@ -27,14 +31,14 @@ export default async function PrivacyPolicy() {
           ← Back to home
         </Link>
 
-        <header className='text-left mb-20 border-b-2 border-slate-200 pb-10'>
+        <header className='text-left mb-20 border-b-2 border-[var(--color-rule)] pb-10'>
           <div className='inline-block bg-sky-500/10 text-sky-500 px-4 py-1.5 rounded-full text-[0.85rem] font-bold mb-3'>
             Legal Documentation
           </div>
-          <h1 className='text-[clamp(2.5rem,8vw,4.5rem)] font-black tracking-tight leading-tight mb-4 text-slate-900'>
+          <h1 className='text-[clamp(2.5rem,8vw,4.5rem)] font-black tracking-tight leading-tight mb-4 text-[var(--color-ink)]'>
             Privacy Policy
           </h1>
-          <p className='text-slate-600 text-xl font-medium max-w-[700px]'>
+          <p className='text-[var(--color-ink-muted)] text-xl font-medium max-w-[700px]'>
             Worknet &ndash; A product of Orbitra Tech. Your privacy is our
             priority as we build the future of local services.
           </p>
@@ -60,7 +64,7 @@ export default async function PrivacyPolicy() {
                 <li key={item.id} className='mb-4'>
                   <a
                     href={`#${item.id}`}
-                    className='text-slate-600 text-[0.95rem] font-semibold block hover:text-sky-600'>
+                    className='text-[var(--color-ink-muted)] text-[0.95rem] font-semibold block hover:text-sky-600'>
                     {item.text}
                   </a>
                 </li>
@@ -70,12 +74,12 @@ export default async function PrivacyPolicy() {
 
           <main id='content' tabIndex={-1} className='outline-none'>
             <section id='intro' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 1. Introduction
               </h2>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 Worknet is a localized service discovery platform operated by{' '}
-                <span className='text-slate-900 font-bold border-b-2 border-sky-500/20'>
+                <span className='text-[var(--color-ink)] font-bold border-b-2 border-sky-500/20'>
                   Orbitra Tech
                 </span>
                 . We believe in transparency and autonomy over your personal
@@ -85,14 +89,14 @@ export default async function PrivacyPolicy() {
             </section>
 
             <section id='collect' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 2. Information We Collect
               </h2>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 We only collect information essential for connecting you with
                 verified experts and clients:
               </p>
-              <ul className='bg-white border border-slate-200 rounded-3xl p-8 my-6 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05)] list-none'>
+              <ul className='bg-[var(--color-paper-2)] border border-[var(--color-rule)] rounded-3xl p-8 my-6 shadow-[0_10px_25px_-5px_var(--color-shadow)] list-none'>
                 <ListItem
                   title='Identity:'
                   text='Full name and professional profile image.'
@@ -113,14 +117,14 @@ export default async function PrivacyPolicy() {
             </section>
 
             <section id='usage' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 3. How We Use Your Data
               </h2>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 Your data is processed to ensure a safe and efficient
                 marketplace:
               </p>
-              <ul className='bg-white border border-slate-200 rounded-3xl p-8 my-6 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05)] list-none'>
+              <ul className='bg-[var(--color-paper-2)] border border-[var(--color-rule)] rounded-3xl p-8 my-6 shadow-[0_10px_25px_-5px_var(--color-shadow)] list-none'>
                 <ListItem text='Real-time mapping of service providers to user requests.' />
                 <ListItem text='Personalized search results based on historical interactions.' />
                 <ListItem text='Fraud detection and account security verification.' />
@@ -129,18 +133,18 @@ export default async function PrivacyPolicy() {
             </section>
 
             <section id='location' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 4. Essential Location Usage
               </h2>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 Worknet is a{' '}
-                <span className='text-slate-900 font-bold border-b-2 border-sky-500/20'>
+                <span className='text-[var(--color-ink)] font-bold border-b-2 border-sky-500/20'>
                   location-based engine
                 </span>
                 . To function correctly, the app requests access to your precise
                 location to show services &quot;around you.&quot;
               </p>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 We recommend the &quot;While using the app&quot; permission.
                 This data is never sold or used for off-platform advertising
                 tracking.
@@ -148,10 +152,10 @@ export default async function PrivacyPolicy() {
             </section>
 
             <section id='visibility' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 5. Service Provider Visibility
               </h2>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 If you list a service on Worknet, your professional profile data
                 becomes public to the community. This includes your name, photo,
                 and primary contact number, enabling users to reach out for
@@ -160,18 +164,18 @@ export default async function PrivacyPolicy() {
             </section>
 
             <section id='sharing' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 6. Commitment to Data Integrity
               </h2>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
-                <span className='text-slate-900 font-bold border-b-2 border-sky-500/20'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
+                <span className='text-[var(--color-ink)] font-bold border-b-2 border-sky-500/20'>
                   Orbitra Tech does not sell personal data to third parties.
                 </span>
               </p>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 Information is only shared under specific circumstances:
               </p>
-              <ul className='bg-white border border-slate-200 rounded-3xl p-8 my-6 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05)] list-none'>
+              <ul className='bg-[var(--color-paper-2)] border border-[var(--color-rule)] rounded-3xl p-8 my-6 shadow-[0_10px_25px_-5px_var(--color-shadow)] list-none'>
                 <ListItem text='Facilitating the direct connection between you and a local provider/client.' />
                 <ListItem text='Mandatory legal compliance under Sri Lankan jurisdiction.' />
                 <ListItem text='Secure encryption via verified infrastructure partners.' />
@@ -179,10 +183,10 @@ export default async function PrivacyPolicy() {
             </section>
 
             <section id='security' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 7. Security Architecture
               </h2>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 We utilize military-grade AES-256 encryption at rest and secure
                 SSL/TLS channels for all network traffic. Our engineers
                 periodically audit our systems to prevent unauthorized access.
@@ -190,13 +194,13 @@ export default async function PrivacyPolicy() {
             </section>
 
             <section id='rights' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 8. Your Digital Rights
               </h2>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 At any time, you may:
               </p>
-              <ul className='bg-white border border-slate-200 rounded-3xl p-8 my-6 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05)] list-none'>
+              <ul className='bg-[var(--color-paper-2)] border border-[var(--color-rule)] rounded-3xl p-8 my-6 shadow-[0_10px_25px_-5px_var(--color-shadow)] list-none'>
                 <ListItem text='Download or view your complete profile history.' />
                 <ListItem text='Update professional credentials and contact details.' />
                 <ListItem text='Request immediate account termination and data erasure.' />
@@ -204,14 +208,14 @@ export default async function PrivacyPolicy() {
             </section>
 
             <section id='contact' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 9. Reach Out
               </h2>
-              <div className='bg-white border-2 border-slate-200 border-l-4 border-l-sky-500 rounded-3xl p-10 mt-8 shadow-sm'>
-                <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <div className='bg-[var(--color-paper-2)] border-2 border-[var(--color-rule)] border-l-4 border-l-sky-500 rounded-3xl p-10 mt-8 shadow-sm'>
+                <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                   For data inquiries, legal requests, or feedback:
                 </p>
-                <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+                <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                   <strong>Orbitra Tech (Pvt) Ltd.</strong>
                   <br />
                   <strong>Email:</strong> hello@orbitratech.net
@@ -224,7 +228,7 @@ export default async function PrivacyPolicy() {
           </main>
         </div>
 
-        <footer className='text-center mt-24 py-16 border-t border-slate-200 text-slate-600 font-medium'>
+        <footer className='text-center mt-24 py-16 border-t border-[var(--color-rule)] text-[var(--color-ink-muted)] font-medium'>
           <p>
             &copy; {year} Orbitra Tech. All rights reserved.
           </p>
@@ -239,7 +243,7 @@ export default async function PrivacyPolicy() {
 
 function ListItem({ title, text }: { title?: string; text: string }) {
   return (
-    <li className="mb-3.5 flex items-start gap-3 text-slate-600 font-medium before:content-['\2022'] before:text-sky-500 before:font-black before:text-[1.4rem] before:leading-none">
+    <li className="mb-3.5 flex items-start gap-3 text-[var(--color-ink-muted)] font-medium before:content-['\2022'] before:text-sky-500 before:font-black before:text-[1.4rem] before:leading-none">
       <div>
         {title && <strong className='mr-1'>{title}</strong>}
         {text}

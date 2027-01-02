@@ -2,6 +2,7 @@
 @import '../tokens.css';
 @import './home.css';
 @import './space.css';
+@import './descent.css';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
@@ -170,6 +171,9 @@ body {
   font-family: var(--font-body);
   font-weight: 500;
   font-size-adjust: from-font;
+  /* A slashed zero, so 0 is never read as O in prices, phone numbers and
+   * reference numbers. (Inter has it; the display face keeps its own.) */
+  font-variant-numeric: slashed-zero;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -233,6 +237,28 @@ body {
 .cookie-consent:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+/* The banner arrives after the page has loaded. It fades in as one piece
+ * (the fade is on the banner, not on its parts) instead of popping in. */
+.cookie-consent {
+  transition-property: opacity, translate;
+  transition-duration: var(--dur-slow);
+  transition-timing-function: var(--ease-out);
+}
+
+@starting-style {
+  .cookie-consent {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .cookie-consent {
+      translate: 0 0.75rem;
+    }
+  }
 }
 
 /* On phones the banner is a compact strip: text beside two stacked buttons,
@@ -383,7 +409,7 @@ body {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  box-shadow: 0 4px 24px rgb(15 23 42 / 0.08);
+  box-shadow: 0 4px 24px var(--color-shadow);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur-base) var(--ease-out);
@@ -523,7 +549,8 @@ details:not([open])::details-content {
 
 .field-error {
   display: none;
-  align-items: center;
+  /* The icon lines up with the first line of the message, however long it is. */
+  align-items: flex-start;
   gap: 0.375rem;
   margin-top: 0.375rem;
   font-size: var(--text-sm);
@@ -533,6 +560,29 @@ details:not([open])::details-content {
 
 .form-field:user-invalid + .field-error {
   display: flex;
+}
+
+.field-error svg {
+  margin-top: 0.175em;
+}
+
+/* A field can be wrong in two ways: left empty, or filled in but not valid.
+ * Each has its own message (data-when), and only the one that applies shows.
+ * Every field has a placeholder, so :placeholder-shown means "empty". */
+.field-error [data-when='format'],
+.form-field:user-invalid:not(:placeholder-shown) + .field-error [data-when='empty'] {
+  display: none;
+}
+
+.form-field:user-invalid:not(:placeholder-shown) + .field-error [data-when='format'] {
+  display: inline;
+}
+
+/* Fields keep a real outline for focus (a ring drawn with box-shadow
+ * disappears in forced-colours mode). */
+.form-field:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -612,12 +662,10 @@ details:not([open])::details-content {
     user-select: none;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    transition:
-      transform var(--dur-fast) var(--ease-out),
-      background-color var(--dur-fast) var(--ease-out),
-      border-color var(--dur-fast) var(--ease-out),
-      box-shadow var(--dur-base) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
+    /* One duration and curve, so fill, border, shadow and lift move as one. */
+    transition-property: transform, background-color, border-color, box-shadow, color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
   }
 
   .btn-cta svg {
@@ -652,6 +700,14 @@ details:not([open])::details-content {
     font-size: var(--text-base);
   }
 
+  /* The narrowest phones: tighter, so the label still fits on one line. */
+  @media (max-width: 359px) {
+    .btn-cta-lg {
+      padding-inline: 1rem;
+      font-size: var(--text-sm);
+    }
+  }
+
   .btn-icon {
     width: 2.75rem;
     min-height: 2.75rem;
@@ -665,17 +721,6 @@ details:not([open])::details-content {
   @media (min-width: 640px) {
     .btn-cta-fluid-sm {
       width: auto;
-    }
-  }
-
-  .service-detail-link {
-    white-space: normal;
-    text-align: center;
-  }
-
-  @media (max-width: 639px) {
-    .service-detail-link {
-      width: 100%;
     }
   }
 
@@ -873,6 +918,36 @@ h4 {
   text-wrap: balance;
 }
 
+/* Opening quotation marks hang in the margin, so the letters line up with
+ * the text above and below. Native where supported (Safari); quotations get
+ * the same result everywhere from the rule below. */
+h1,
+h2,
+h3,
+h4,
+p,
+blockquote {
+  hanging-punctuation: first;
+}
+
+/* Quotations: the opening mark sits outside the text block, the closing mark
+ * follows the last word. */
+blockquote {
+  position: relative;
+  quotes: '\201C' '\201D';
+}
+
+blockquote::before {
+  content: open-quote;
+  position: absolute;
+  inset-inline-end: 100%;
+  margin-inline-end: 0.04em;
+}
+
+blockquote::after {
+  content: close-quote;
+}
+
 .dark {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
@@ -917,6 +992,12 @@ h4 {
   }
   html {
     @apply font-sans;
+  }
+  /* Every focusable element keeps a visible outline for keyboard users;
+   * components may restyle it, none remove it. */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
   }
   /* Avoid one-word last lines in running text. */
   p,
@@ -1023,7 +1104,7 @@ h4 {
   border-radius: 1.75rem;
   border: 1px solid var(--gf-line-strong);
   box-shadow:
-    0 30px 80px -20px oklch(0% 0 0 / 0.8),
+    0 30px 80px -20px oklch(6% 0.025 265 / 0.85),
     0 0 0 1px oklch(100% 0 0 / 0.04) inset;
 }
 

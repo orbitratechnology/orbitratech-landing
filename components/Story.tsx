@@ -44,7 +44,8 @@ export default function Story() {
         type='application/ld+json'
         dangerouslySetInnerHTML={{ __html: JSON.stringify(videoJsonLd) }}
       />
-      <SpaceBody body='moon' shift={140} spin={14} className='top-[38%] -left-16 w-40 opacity-80 md:w-56 lg:-left-10' />
+      {/* Behind the film's top corner: the one part of this band with no text. */}
+      <SpaceBody body='moon' shift={90} spin={14} className='top-6 -right-14 w-40 opacity-80 md:w-56 lg:-right-16' />
       <div className='container relative mx-auto max-w-6xl px-6'>
         <div className='grid items-center gap-10 lg:grid-cols-2 lg:gap-14'>
           <SectionHeader

@@ -1,7 +1,8 @@
 <!doctype html>
 <!--
-  Procedural space artwork for the site: nebulae, star tiles, planets, and the
-  frames of the hero's ambient film. Nothing here is a photograph or a stock
+  Procedural space artwork for the site: nebulae, star tiles, planets, the
+  frames of the hero's ambient film, and the homepage's descent scene (night
+  sky, sea and shore). Nothing here is a photograph or a stock
   asset; scripts/render-space-art.mjs calls the functions below and writes the
   results into public/space.
 -->
@@ -58,7 +59,7 @@
 
       // ---- nebula ---------------------------------------------------------
       // Brand blues with cyan and a little indigo, fading out at the edges.
-      function drawNebula(ctx, w, h, seed, { strength = 1, palette } = {}) {
+      function drawNebula(ctx, w, h, seed, { strength = 1, palette, peak = 0.22 } = {}) {
         const fbm = makeNoise(seed);
         const img = ctx.createImageData(w, h);
         const cols = palette ?? [[12, 40, 120], [22, 110, 210], [70, 200, 245], [92, 70, 210]];
@@ -74,10 +75,16 @@
             // Fade to nothing at the edges so the image can sit anywhere.
             const ex = Math.min(x, w - x) / (w * 0.28), ey = Math.min(y, h - y) / (h * 0.3);
             const edge = smooth(0, 1, Math.min(ex, ey));
-            const a = smooth(0.42, 0.78, v) * edge * strength;
+            // Fine filaments, so the cloud has texture at full size.
+            const fine = fbm(px * 3.1 + r * 1.5 + 70, py * 3.1 + q * 1.5 + 31, 5);
+            let a = Math.min(1, smooth(0.42, 0.78, v) * edge * strength * (0.74 + 0.52 * fine)) * 0.85;
+            // Roll off the highlights: text sits on top of this, and the
+            // dimmest text colour needs 4.5:1 against the brightest patch.
+            const lum = ((0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255) * a;
+            if (lum > peak) a *= (peak + (lum - peak) * 0.25) / lum;
             const i = (y * w + x) * 4;
             img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2];
-            img.data[i + 3] = Math.round(255 * Math.min(1, a) * 0.85);
+            img.data[i + 3] = Math.round(255 * a);
           }
         }
         ctx.putImageData(img, 0, 0);
@@ -85,9 +92,13 @@
 
       // ---- stars ----------------------------------------------------------
       // A tile that repeats without a seam: stars near an edge are drawn again
-      // on the opposite side.
-      function drawStars(ctx, size, seed, { count, minR, maxR, glow = 0, bright = 1 }) {
+      // on the opposite side. `density` is device pixels per tile unit, so the
+      // same star field can be drawn at 1x, 2x, or the film's scale and stay
+      // sharp. Stars wider than `flare` get a thin four-point glint.
+      function drawStars(ctx, size, seed, { count, minR, maxR, glow = 0, bright = 1, flare = 0 }, density = 1) {
         const r = rng(seed);
+        ctx.save();
+        ctx.scale(density, density);
         for (let n = 0; n < count; n++) {
           const x = r() * size, y = r() * size;
           const rad = minR + Math.pow(r(), 2.2) * (maxR - minR);
@@ -98,21 +109,40 @@
             const cx = x + dx, cy = y + dy;
             if (cx < -20 || cx > size + 20 || cy < -20 || cy > size + 20) continue;
             if (glow) {
+              // Eased falloff: a straight ramp leaves a visible edge.
               const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad * glow);
               g.addColorStop(0, `rgba(${col},${alpha * 0.5})`);
+              g.addColorStop(0.2, `rgba(${col},${alpha * 0.26})`);
+              g.addColorStop(0.45, `rgba(${col},${alpha * 0.09})`);
+              g.addColorStop(0.75, `rgba(${col},${alpha * 0.02})`);
               g.addColorStop(1, `rgba(${col},0)`);
               ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, rad * glow, 0, Math.PI * 2); ctx.fill();
+            }
+            if (flare && rad >= flare) {
+              const len = rad * 8;
+              for (const [ax, ay] of [[1, 0], [0, 1]]) {
+                const g = ctx.createLinearGradient(cx - ax * len, cy - ay * len, cx + ax * len, cy + ay * len);
+                g.addColorStop(0, `rgba(${col},0)`);
+                g.addColorStop(0.5, `rgba(${col},${alpha * 0.6})`);
+                g.addColorStop(1, `rgba(${col},0)`);
+                ctx.strokeStyle = g; ctx.lineWidth = Math.max(0.4, rad * 0.3); ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(cx - ax * len, cy - ay * len); ctx.lineTo(cx + ax * len, cy + ay * len); ctx.stroke();
+              }
             }
             ctx.fillStyle = `rgba(${col},${alpha})`;
             ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
           }
         }
+        ctx.restore();
       }
       const STAR_LAYERS = {
         far: { seed: 11, count: 170, minR: 0.35, maxR: 0.9, bright: 0.75 },
         mid: { seed: 23, count: 60, minR: 0.5, maxR: 1.35, glow: 3, bright: 0.9 },
-        near: { seed: 37, count: 14, minR: 0.9, maxR: 1.9, glow: 5 },
+        near: { seed: 37, count: 14, minR: 0.9, maxR: 1.9, glow: 5, flare: 1.25 },
       };
+      // The tiles are 512 CSS px; they are saved at twice that for sharp
+      // stars on high-density screens.
+      const STAR_TILE = 512, STAR_DENSITY = 2;
 
       // ---- planets --------------------------------------------------------
       function drawPlanet(ctx, size, { seed, palette, bands = 5, warp = 0.9, light = [-0.55, -0.6, 0.58], atmosphere = [120, 200, 255], ring = null, scale = 0.4 }) {
@@ -186,21 +216,284 @@
           ring: { tilt: -0.42, squash: 0.3, inner: 1.35, outer: 2.25, alpha: 0.8, colors: [[150, 200, 255], [90, 110, 220]] } },
       };
 
+      // ---- descent -------------------------------------------------------
+      // The homepage backdrop: a night sky with the Milky Way, a horizon over
+      // a dark sea, and a beach (components/space/DescentBackdrop.tsx). The
+      // moon is out of frame; only its light on the water and sand is drawn.
+      //
+      // Text sits on all of it, so every picture is rolled off at PEAK: the
+      // dimmest text colour keeps 4.5:1 over the brightest patch.
+      const DESCENT = {
+        // Where the moon's light meets the horizon, as a fraction of the width.
+        // app/descent.css scales the ripples about the same point (--moon-x).
+        moonX: 0.56,
+        // The ripples repeat every time they are scaled by this much, which is
+        // what lets the page loop them (--ripple-loop in app/descent.css).
+        loop: 1.6,
+        peak: 0.25,
+      };
+      const luma = (c) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+      const capped = (c, peak = DESCENT.peak) => {
+        const l = luma(c);
+        if (l <= peak) return c;
+        const k = (peak + (l - peak) * 0.15) / l;
+        return [c[0] * k, c[1] * k, c[2] * k];
+      };
+      // Fills the canvas from a function of (x, y) that writes [r, g, b, a] into
+      // `out` (alpha 0 to 1). With a seed, a little noise keeps the dark
+      // gradients from banding; transparent layers pass null and stay clean,
+      // which is also what keeps their files small.
+      function paint(ctx, w, h, seed, fn) {
+        const img = ctx.createImageData(w, h), dither = seed === null ? () => 0.5 : rng(seed), out = [0, 0, 0, 1];
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            out[3] = 1;
+            fn(x, y, out);
+            const i = (y * w + x) * 4, d = dither() - 0.5;
+            img.data[i] = out[0] + d; img.data[i + 1] = out[1] + d; img.data[i + 2] = out[2] + d;
+            img.data[i + 3] = out[3] * 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+      const ridged = (n) => 1 - Math.abs(2 * n - 1);
+
+      // The galaxy seen edge-on: a soft band with a brighter bulge, dust lanes
+      // down the middle, and a crowd of faint stars that thickens toward it.
+      // Drawn on black; the page lays it over the sky with `screen`.
+      function drawMilkyWay(ctx, w, h, seed) {
+        const fbm = makeNoise(seed);
+        const angle = -0.44, ca = Math.cos(angle), sa = Math.sin(angle);
+        const band = (x, y) => {
+          const dx = (x - w * 0.5) / w, dy = (y - h * 0.5) / w;
+          const s = dx * ca + dy * sa, t = -dx * sa + dy * ca;
+          const bulge = Math.exp(-(((s - 0.1) / 0.22) ** 2));
+          const sigma = 0.042 + 0.04 * bulge + 0.02 * fbm(s * 3 + 9, 1.5, 3);
+          const px = (x / w) * 4, py = (y / w) * 4;
+          const q = fbm(px + 5.2, py + 1.3, 4);
+          const cloud = fbm(px * 1.6 + q * 1.8, py * 1.6 + q * 1.8, 5);
+          const core = Math.exp(-((t / sigma) ** 2)) * (0.3 + 0.7 * bulge) * (0.3 + 1.2 * cloud);
+          const halo = Math.exp(-((t / (sigma * 2.7)) ** 2)) * 0.2 * (0.45 + cloud);
+          const wander = 0.03 * (fbm(s * 4 + 30, 2.2, 3) - 0.5);
+          const lane = Math.exp(-(((t + 0.006 + wander) / (sigma * 0.45)) ** 2));
+          const dust = lane * smooth(0.36, 0.6, fbm(px * 2.6 + q * 2 + 40, py * 2.6 + 17, 5));
+          const ex = Math.min(x, w - x) / (w * 0.2), ey = Math.min(y, h - y) / (h * 0.16);
+          const edge = smooth(0, 1, Math.min(ex, ey));
+          return { light: Math.max(0, (core + halo) * (1 - 0.82 * dust)) * edge, core, edge };
+        };
+        paint(ctx, w, h, seed + 1, (x, y, out) => {
+          const b = band(x, y);
+          const c = mix3([84, 104, 152], [214, 198, 172], smooth(0.2, 0.9, b.core));
+          const v = Math.min(1, b.light * 0.8);
+          const k = capped([c[0] * v, c[1] * v, c[2] * v], 0.17);
+          out[0] = k[0]; out[1] = k[1]; out[2] = k[2];
+        });
+        const r = rng(seed + 2);
+        for (let n = 0; n < 16000; n++) {
+          const x = r() * w, y = r() * h, b = band(x, y), keep = r(), size = r(), shine = r(), tint = r();
+          if (keep > 0.05 + b.light * 1.5) continue;
+          const rad = 0.3 + Math.pow(size, 3) * 0.75;
+          const col = tint < 0.7 ? '255,255,255' : tint < 0.88 ? '178,212,255' : '255,230,200';
+          ctx.fillStyle = `rgba(${col},${(0.22 + shine * 0.6) * b.edge})`;
+          ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // The glow low in the sky, brightest at the horizon (the bottom edge),
+      // with a few thin bars of cloud against it. Drawn on black for `screen`.
+      function drawHaze(ctx, w, h, seed) {
+        const fbm = makeNoise(seed);
+        paint(ctx, w, h, seed + 1, (x, y, out) => {
+          const yn = (y + 0.5) / h, xn = x / w;
+          const rise = Math.pow(yn, 2.6);
+          const toward = Math.exp(-(((xn - DESCENT.moonX) / 0.46) ** 2));
+          const bars = smooth(0.52, 0.74, fbm(xn * 3.2 + 2, yn * 15 + 5, 4)) * smooth(0.5, 0.86, yn) * smooth(1, 0.95, yn);
+          const v = rise * (0.6 + 0.4 * toward) * (1 - 0.34 * bars);
+          const c = mix3([14, 24, 52], [38, 55, 90], rise);
+          out[0] = c[0] * v; out[1] = c[1] * v; out[2] = c[2] * v;
+        });
+      }
+
+      // Perspective coordinates for the water, from a point below the horizon
+      // (the top edge): `u` runs across the surface, `v` is the log of the
+      // distance down the picture. Scaling the picture about the moon's point
+      // on the horizon leaves `u` alone and adds a constant to `v`.
+      const seaCoords = (x, y, w, h) => {
+        const yn = (y + 0.5) / h;
+        return { yn, u: (((x + 0.5) / w - DESCENT.moonX) / yn) * 1.6, v: Math.log(yn) };
+      };
+
+      // Open water: paler where it meets the sky, deep blue near the camera,
+      // with the moon's light spreading toward the viewer.
+      function drawSea(ctx, w, h, seed) {
+        const fbm = makeNoise(seed);
+        paint(ctx, w, h, seed + 1, (x, y, out) => {
+          const { yn, u, v } = seaCoords(x, y, w, h);
+          let c = mix3([27, 40, 70], [8, 17, 41], Math.pow(yn, 0.5));
+          const swell = (fbm(u * 1.1 + 3, v * 3 + 8, 4) - 0.5) * smooth(0.03, 0.2, yn);
+          const path = Math.exp(-((u / 0.55) ** 2)) * smooth(0, 0.12, yn) * (1 - 0.45 * yn);
+          c = [c[0] * (1 + 0.5 * swell) + 8 * path, c[1] * (1 + 0.5 * swell) + 11 * path, c[2] * (1 + 0.5 * swell) + 18 * path];
+          c = capped(c, 0.2);
+          out[0] = c[0]; out[1] = c[1]; out[2] = c[2];
+        });
+      }
+
+      // Wave crests and troughs, laid over the sea with `hard-light`: mid grey
+      // leaves the water as it is, lighter adds light, darker takes it away.
+      // (Opaque, so it can be a small AVIF; with transparency it was five
+      // times the size.) The pattern is the same at every multiple of
+      // DESCENT.loop in scale, so growing it from 1 to `loop` and starting
+      // again rolls the waves toward the viewer without a seam.
+      function drawRipples(ctx, w, h, seed) {
+        const fbm = makeNoise(seed), period = Math.log(DESCENT.loop);
+        // Noise that repeats every `period` in v: two copies one period apart,
+        // cross-faded, with the contrast the fade costs put back.
+        const looped = (u, v, fu, fv, ox) => {
+          const vp = ((v % period) + period) % period, k = vp / period;
+          const n = (1 - k) * fbm(u * fu + ox, vp * fv, 3) + k * fbm(u * fu + ox, (vp - period) * fv, 3);
+          return 0.5 + (n - 0.5) / Math.sqrt(k * k + (1 - k) * (1 - k));
+        };
+        paint(ctx, w, h, null, (x, y, out) => {
+          const { u, v } = seaCoords(x, y, w, h);
+          const n = looped(u, v, 1.5, 15, 13.7);
+          const moon = Math.exp(-((u / 0.34) ** 2));
+          const crest = smooth(0.57, 0.7, n), trough = smooth(0.45, 0.3, n);
+          const sparkle = smooth(0.6, 0.74, looped(u, v, 4.6, 38, 61.3)) * moon;
+          const light = Math.min(0.11, crest * (0.055 + 0.055 * moon) + sparkle * 0.05);
+          const shade = trough * 0.26 * (1 - 0.5 * moon);
+          // Cool away from the moon's path, near white on it.
+          const c = mix3([0.58, 0.7, 0.9], [0.94, 0.96, 1], moon);
+          for (let k = 0; k < 3; k++) out[k] = 255 * (light > 0 ? 0.5 + (light * c[k]) / 2 : 0.5 * (1 - shade));
+        });
+      }
+
+      // The beach from the waterline (a scalloped top edge) down: wet sand
+      // that mirrors the sky, drier and darker toward the camera.
+      function drawShore(ctx, w, h, seed) {
+        const fbm = makeNoise(seed);
+        const line = (x) => h * (0.1 + 0.04 * Math.sin((x / w) * Math.PI * 3 + 0.8) + 0.06 * (fbm((x / w) * 5 + 3, 0.7, 3) - 0.5));
+        paint(ctx, w, h, seed + 1, (x, y, out) => {
+          const d = y - line(x), dn = d / h, xn = x / w;
+          const wet = Math.exp(-Math.max(0, d) / (h * 0.2));
+          const mottle = fbm(xn * 9, (y / w) * 9, 4) - 0.5, grain = fbm(x / 2.7, y / 2.7, 2) - 0.5;
+          let c = mix3([17, 16, 20], [22, 31, 50], wet);
+          const tone = 1 + 0.5 * mottle * (1 - 0.6 * wet) + 0.28 * grain;
+          const streak = 0.55 + 0.9 * fbm(xn * 30 + 4, dn * 5, 3);
+          const sheen = Math.exp(-(((xn - DESCENT.moonX) / (0.06 + 0.3 * dn)) ** 2)) * wet * streak;
+          const dusk = 1 - 0.4 * smooth(0.25, 1, dn);
+          c = capped([(c[0] * tone + 20 * sheen) * dusk, (c[1] * tone + 25 * sheen) * dusk, (c[2] * tone + 36 * sheen) * dusk], 0.13);
+          out[0] = c[0]; out[1] = c[1]; out[2] = c[2]; out[3] = smooth(-1.5, 1.5, d);
+        });
+      }
+
+      // One wash of foam: lace that thickens toward a bright leading edge
+      // (the lower side, nearest the viewer).
+      function drawFoam(ctx, w, h, seed) {
+        const fbm = makeNoise(seed);
+        paint(ctx, w, h, null, (x, y, out) => {
+          const xn = x / w;
+          const front = h * (0.74 + 0.13 * Math.sin(xn * Math.PI * 3 + seed) + 0.2 * (fbm(xn * 6 + 1, 0.3, 3) - 0.5));
+          const depth = h * (0.16 + 0.34 * fbm(xn * 5 + 9, 2.1, 3));
+          // 0 at the trailing side of the wash, 1 at its leading edge.
+          const along = smooth(front - depth, front, y);
+          const body = along * along * smooth(front + 2, front - 3, y);
+          // Long cells, stretched along the shore, that open up behind the edge.
+          const cells = ridged(fbm(x / 58 + 7 + 0.4 * fbm(x / 90, y / 30, 2), y / 13 + 3, 4));
+          const lace = smooth(0.9 - 0.2 * along, 0.97 - 0.1 * along, cells);
+          const edge = Math.exp(-(((y - front) / 2.6) ** 2)) * (0.5 + 0.5 * fbm(x / 36, 9.5, 2));
+          const ends = smooth(0, 0.06, xn) * smooth(1, 0.94, xn);
+          out[0] = 206; out[1] = 217; out[2] = 234;
+          out[3] = Math.min(0.16, lace * 0.16 * body + edge * 0.16) * ends;
+        });
+      }
+
+      // A coconut palm in silhouette, its base on the bottom edge, with a
+      // little moonlight caught on the upper fronds.
+      function drawPalm(ctx, w, h, seed) {
+        const r = rng(seed);
+        const base = [w * 0.24, h + 10], crown = [w * 0.5, h * 0.36], bend = [w * 0.26, h * 0.62];
+        const curve = (a, b, c) => (t) => [
+          (1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * b[0] + t * t * c[0],
+          (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * b[1] + t * t * c[1],
+        ];
+        const dark = 'rgb(4,6,11)';
+        ctx.lineCap = 'round';
+        // Trunk: short segments that taper toward the crown.
+        const trunk = curve(base, bend, crown);
+        for (let n = 0; n < 60; n++) {
+          const a = trunk(n / 60), b = trunk((n + 1) / 60);
+          ctx.strokeStyle = dark; ctx.lineWidth = mix(w * 0.03, w * 0.015, n / 60) * (1 + 0.08 * Math.sin(n * 1.9));
+          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        }
+        // Each frond leaves the crown at `lift` above the horizontal on its
+        // side, arches over, and ends hanging below where it started.
+        const fronds = [
+          [-1, 1.3, 0.3], [1, 1.15, 0.34], [-1, 0.9, 0.42], [1, 0.72, 0.46], [-1, 0.5, 0.5], [1, 0.34, 0.5],
+          [-1, 0.12, 0.47], [1, -0.05, 0.47], [-1, -0.32, 0.4], [1, -0.45, 0.4], [-1, -0.8, 0.3], [1, -0.9, 0.32],
+        ];
+        for (const [side, lift, reach] of fronds) {
+          const angle = lift + (r() - 0.5) * 0.16, len = w * reach * (0.94 + 0.12 * r());
+          const out = [Math.cos(angle) * side, -Math.sin(angle)];
+          const mid = [crown[0] + out[0] * len * 0.55, crown[1] + out[1] * len * 0.62];
+          const tip = [crown[0] + out[0] * len * 0.96, crown[1] + out[1] * len * 0.45 + len * (0.42 + 0.26 * Math.cos(angle))];
+          const rachis = curve(crown, mid, tip);
+          ctx.strokeStyle = dark; ctx.lineWidth = w * 0.006;
+          ctx.beginPath(); ctx.moveTo(crown[0], crown[1]); ctx.quadraticCurveTo(mid[0], mid[1], tip[0], tip[1]); ctx.stroke();
+          for (let t = 0.08; t < 0.995; t += 0.0135) {
+            const p = rachis(t), q = rachis(t + 0.01);
+            const tx = q[0] - p[0], ty = q[1] - p[1], tn = Math.hypot(tx, ty) || 1;
+            // Longest a third of the way out, tapering to a point at the tip.
+            const leaf = w * 0.1 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.6)), 0.8) * (0.8 + 0.4 * r());
+            for (const flank of [-1, 1]) {
+              // Across the stem, swept toward the tip and pulled down a little.
+              let lx = (-ty / tn) * flank + (tx / tn) * 0.55, ly = (tx / tn) * flank + (ty / tn) * 0.55 + 0.3 + 0.55 * t;
+              const ln = Math.hypot(lx, ly) || 1; lx /= ln; ly /= ln;
+              const ex = p[0] + lx * leaf, ey = p[1] + ly * leaf;
+              ctx.strokeStyle = dark; ctx.lineWidth = w * 0.0029;
+              ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.quadraticCurveTo(p[0] + lx * leaf * 0.5, p[1] + ly * leaf * 0.3, ex, ey); ctx.stroke();
+              // Moonlight on the upward-facing leaflets of the upper fronds.
+              if (lift > 0.3 && ly < 0.2 && r() < 0.35) {
+                ctx.strokeStyle = 'rgba(126,156,200,0.22)'; ctx.lineWidth = w * 0.0015;
+                ctx.beginPath(); ctx.moveTo(p[0], p[1] - 1); ctx.quadraticCurveTo(p[0] + lx * leaf * 0.5, p[1] + ly * leaf * 0.3 - 1, ex, ey - 1); ctx.stroke();
+              }
+            }
+          }
+        }
+        // A cluster of coconuts hides the join.
+        ctx.fillStyle = dark;
+        for (const [ox, oy] of [[-0.014, 0.014], [0.014, 0.018], [0, 0.032]]) {
+          ctx.beginPath(); ctx.arc(crown[0] + w * ox, crown[1] + w * oy, w * 0.019, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      const DESCENT_ART = {
+        milkyway: { width: 1600, height: 1000, draw: (ctx, w, h) => drawMilkyWay(ctx, w, h, 411) },
+        haze: { width: 800, height: 480, draw: (ctx, w, h) => drawHaze(ctx, w, h, 431) },
+        sea: { width: 800, height: 520, draw: (ctx, w, h) => drawSea(ctx, w, h, 449) },
+        ripples: { width: 1120, height: 700, draw: (ctx, w, h) => drawRipples(ctx, w, h, 463) },
+        shore: { width: 1600, height: 800, alpha: true, draw: (ctx, w, h) => drawShore(ctx, w, h, 479) },
+        'foam-a': { width: 1280, height: 256, alpha: true, draw: (ctx, w, h) => drawFoam(ctx, w, h, 503) },
+        'foam-b': { width: 1280, height: 256, alpha: true, draw: (ctx, w, h) => drawFoam(ctx, w, h, 521) },
+        palm: { width: 760, height: 1100, alpha: true, draw: (ctx, w, h) => drawPalm(ctx, w, h, 547) },
+      };
+
       // ---- public API -----------------------------------------------------
+      // Rendered at the size it is saved at, so nothing is resampled.
+      const NEBULA = { width: 1600, height: 1000 };
       window.render = (kind, name) => {
         if (kind === 'nebula') {
           // Drawn on black and saved without alpha (a fraction of the size);
           // the page lays it over the backdrop with `mix-blend-mode: screen`.
-          const [layer, layerCtx] = offscreen(1200, 750);
-          drawNebula(layerCtx, 1200, 750, name === 'a' ? 101 : 202, name === 'a' ? {} : { palette: [[14, 30, 110], [40, 90, 220], [110, 120, 240], [40, 180, 230]] });
-          const [c, ctx] = canvas(1200, 750);
-          ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 1200, 750);
+          const [layer, layerCtx] = offscreen(NEBULA.width, NEBULA.height);
+          drawNebula(layerCtx, NEBULA.width, NEBULA.height, name === 'a' ? 101 : 202, name === 'a' ? {} : { palette: [[14, 30, 110], [40, 90, 220], [110, 120, 240], [40, 180, 230]] });
+          const [c, ctx] = canvas(NEBULA.width, NEBULA.height);
+          ctx.fillStyle = '#000'; ctx.fillRect(0, 0, NEBULA.width, NEBULA.height);
           ctx.drawImage(layer, 0, 0);
           return c.toDataURL('image/png');
         }
         if (kind === 'stars') {
-          const [c, ctx] = canvas(512, 512);
-          drawStars(ctx, 512, STAR_LAYERS[name].seed, STAR_LAYERS[name]);
+          const [c, ctx] = canvas(STAR_TILE * STAR_DENSITY, STAR_TILE * STAR_DENSITY);
+          drawStars(ctx, STAR_TILE, STAR_LAYERS[name].seed, STAR_LAYERS[name], STAR_DENSITY);
           return c.toDataURL('image/png');
         }
         if (kind === 'planet') {
@@ -209,20 +502,31 @@
           drawPlanet(ctx, spec.size, { ...spec });
           return c.toDataURL('image/png');
         }
+        if (kind === 'descent') {
+          const spec = DESCENT_ART[name];
+          const [c, ctx] = canvas(spec.width, spec.height);
+          // Opaque pictures start black; the rest keep their transparency.
+          if (!spec.alpha) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, spec.width, spec.height); }
+          spec.draw(ctx, spec.width, spec.height);
+          return c.toDataURL('image/png');
+        }
       };
 
       // ---- hero film ------------------------------------------------------
       // A seamless loop: each star layer travels a whole number of tiles, and
       // the nebulae sway on sine waves, so the last frame meets the first.
-      const FILM = { width: 1280, height: 720, seconds: 12 };
+      // Drawn in a 1280x720 layout and rendered at `scale` times that; star
+      // tiles are drawn at the pixel size they appear at, so they stay sharp.
+      const FILM = { width: 1920, height: 1080, seconds: 12, fps: 30, scale: 1.5 };
       let film = null;
       window.prepareFilm = () => {
         const layer = (name, scale) => {
-          const [c, ctx] = offscreen(512, 512);
-          drawStars(ctx, 512, STAR_LAYERS[name].seed + 100, STAR_LAYERS[name]);
-          return { c, size: 512 * scale };
+          const density = scale * FILM.scale;
+          const [c, ctx] = offscreen(Math.round(STAR_TILE * density), Math.round(STAR_TILE * density));
+          drawStars(ctx, STAR_TILE, STAR_LAYERS[name].seed + 100, STAR_LAYERS[name], density);
+          return { c, size: STAR_TILE * scale };
         };
-        const neb = (seed, opts) => { const [c, ctx] = offscreen(960, 600); drawNebula(ctx, 960, 600, seed, opts); return c; };
+        const neb = (seed, opts) => { const [c, ctx] = offscreen(1440, 900); drawNebula(ctx, 1440, 900, seed, opts); return c; };
         film = {
           stars: [
             { ...layer('far', 0.5), tiles: 1 },
@@ -235,8 +539,10 @@
         return FILM;
       };
       window.drawFilm = (t) => {
-        const { width: w, height: h, seconds } = FILM;
+        const w = FILM.width / FILM.scale, h = FILM.height / FILM.scale, seconds = FILM.seconds;
         const ctx = document.getElementById('c').getContext('2d');
+        ctx.setTransform(FILM.scale, 0, 0, FILM.scale, 0, 0);
+        ctx.imageSmoothingQuality = 'high';
         const p = (t % seconds) / seconds, tau = Math.PI * 2;
         const bg = ctx.createLinearGradient(0, 0, 0, h);
         bg.addColorStop(0, '#050a1c'); bg.addColorStop(1, '#0a1230');

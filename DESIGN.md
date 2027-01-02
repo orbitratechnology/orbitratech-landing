@@ -33,8 +33,10 @@
 - Backdrop: a fixed scene behind every section (`SpaceBackdrop`): nebulae, three star layers and the logo's orbit rings. Sections are transparent windows onto it; cards are the solid surfaces.
 - Depth: each backdrop layer travels a different distance over the page (far stars least, nebulae most). Planets and moons behind sections (`SpaceBody`) drift against the scroll. The hero ends in a planet's horizon that rises as the hero scrolls away, while the copy and the orbit lift off at different speeds.
 - Scroll effects: content rises into view, illustration parts assemble, the timeline fills, the story film grows into place, work screenshots pan inside their frames, and the outlined banners slide sideways. All are tied to the scroll position, so nothing moves unless the visitor scrolls. `ScrollFx` gives Safari before 26 and Firefox before 159 the rise-into-view and the backdrop parallax.
-- Motion that runs by itself: only the hero orbit and the hero's ambient film, which share the hero's pause control. The film loads after the page, on screens 768px and wider, never with reduced motion or data saver on.
+- Motion that runs by itself: the hero orbit and the hero's ambient film, which share the hero's pause control, and the story film. The hero film loads after the page, on screens 768px and wider, never with reduced motion or data saver on, and fades in over its still. The story film has no player controls: it plays while a quarter of it is on screen, the whole film is a button that pauses and resumes it, and under reduced motion it waits for a click.
 - Artwork: generated from code with fixed seeds, not photographed or bought. `node scripts/render-space-art.mjs` writes the nebulae, star tiles, planets and hero film into `public/space`. Keep new artwork in the logo's blues; no other hues.
+- Artwork formats: nebulae and the hero still are 10-bit AVIF with a WebP fallback (`image-set()`, `<picture>`); star tiles are WebP at twice their CSS size; the hero film is 1080p at 30 fps in AV1, then HEVC, then H.264 at 720p, chosen by `canPlayType`. A fine static grain over the backdrop keeps the dark gradients from banding.
+- Readability on the sky: nebula highlights are rolled off in the generator so the dimmest text colour keeps 4.5:1 on the brightest patch. Planets (`SpaceBody`) sit in the page margins from 1440px; below that they are dimmed to 26% because they can pass behind text. No text sits on the hero's horizon glow.
 - Performance rules: backdrop images are small WebP tiles or opaque images blended with `screen`; the one image visible at load is preloaded; nothing in the backdrop is an animated `filter` or `backdrop-filter`.
 
 ## Aesthetic
@@ -46,7 +48,9 @@
 ## Typography
 
 - Display: Poppins | source: Google Fonts | license: OFL
-- Body: Inter | source: Google Fonts | license: OFL
+- Body: Inter | source: self-hosted subset in `app/fonts` (Google's copy has no slashed zero) | license: OFL
+- Numerals: slashed zero everywhere in body text (`font-variant-numeric: slashed-zero`)
+- Smallest text: 12px, weight 500 or heavier. Opening quotation marks hang outside the text block
 - Mono (if used): none
 - Scale: ratio Major Third, base 16px. Existing project tokens define the display, heading, body, and caption steps.
 - Weights: 500/600/700 | Measure: 65-75ch | Tracking notes: tighten display headings only; keep body copy open and left aligned
@@ -70,7 +74,7 @@
 
 - Spacing base: 4px, using the existing 0.25rem to 6rem rhythm
 - Radius: 12px for cards and 9999px for pills and buttons
-- Shadow approach: soft elevation for primary cards; use defined borders for secondary grouping and never stack both heavily
+- Shadow approach: soft elevation for primary cards; use defined borders for secondary grouping and never stack both heavily. Shadows take the hue of the surface they fall on (`--color-shadow*` tokens); never plain black
 
 ## Layout and composition
 
@@ -90,7 +94,9 @@
 - Tables: none on these pages
 - Overlays: none on these pages
 - Empty / loading / error: static product pages do not fetch data; the existing app error boundary handles runtime failures
-- Focus ring: visible accent outline with offset, preserved on all links and buttons
+- Focus ring: visible accent outline with offset on every focusable element (a base `:focus-visible` rule); components restyle it, none remove it
+- Buttons never wrap: labels stay on one line at every width
+- Form errors name the problem and the fix, with separate messages for an empty field and an invalid one
 
 ## Motion
 
@@ -157,6 +163,7 @@
 
 ## Changelog
 
+- 2027-01-02: polish pass. Hero client names link to the clients' sites; story film autoplays without controls; artwork re-rendered sharper and lighter (AVIF, 2x star tiles, 1080p AV1 film); tinted shadows, eased gradients and grain; self-hosted Inter with a slashed zero; planets kept off text; specific form and error-page messages; social cards for the four products and matching previews on legal pages.
 - 2027-01-02: space theme. Dark deep-space palette, fixed parallax backdrop, planet horizon and ambient film in the hero, generated planets behind sections, sliding banners, stronger scroll effects with a fallback script, and dark social cards. Applied to the homepage, service pages and product pages.
 - 2027-01-02: homepage and service pages redesigned around the orbit idea. New hero scene, story band with film, mission and vision, per-service illustrations, merged process and pricing timeline, merged integrations section, founders moved into About, phone action bar, compact consent banner on phones. Removed the hero photo, the Lottie animations, the pinned services scroll, and the logo marquees.
 - 2026-10-31: unified buttons into one `.btn-*` system with softer shadows, inverse, ghost, icon, and link variants, and removed the hero glass outline button.

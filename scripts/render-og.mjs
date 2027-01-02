@@ -2,8 +2,9 @@
 //
 //   node scripts/render-og.mjs
 //
-// Needs Playwright (Chromium) on the machine. Run it again after changing the
-// headline or a service page's title, then commit the images.
+// Needs Playwright (or playwright-core) on the machine; set PW_CHANNEL=chrome
+// to use an installed Chrome. Run it again after changing the headline, a
+// service page's title, or a product's name or tagline, then commit the images.
 
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -11,7 +12,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
+function loadPlaywright() {
+  try {
+    return require('playwright');
+  } catch {
+    return require('playwright-core');
+  }
+}
+const { chromium } = loadPlaywright();
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATE = pathToFileURL(join(ROOT, 'scripts', 'og', 'template.html')).href;
@@ -19,7 +27,11 @@ const OUT = join(ROOT, 'public', 'og');
 
 const SERVICE_SUB = 'Fixed price, agreed in writing. Built by the founders.';
 
-// Keep in step with HERO in lib/home-content.ts and SERVICE_PAGES in lib/service-pages.ts.
+const PRODUCT_EYEBROW = 'A product by Orbitra Tech';
+
+// Keep in step with HERO in lib/home-content.ts, SERVICE_PAGES in
+// lib/service-pages.ts, and PRODUCT_DETAILS in lib/product-data.ts (title,
+// tagline, logo).
 const CARDS = [
   {
     file: 'home.png',
@@ -60,11 +72,39 @@ const CARDS = [
     sub: SERVICE_SUB,
     active: 'automation',
   },
+  {
+    file: 'callnet.png',
+    eyebrow: PRODUCT_EYEBROW,
+    title: 'Callnet',
+    sub: 'Find a person. Tap call. Connect.',
+    logo: '../../public/callnet-logo.png',
+  },
+  {
+    file: 'worknet.png',
+    eyebrow: PRODUCT_EYEBROW,
+    title: 'Worknet',
+    sub: "Find a worker. Find work. Build reputation. Manage today's jobs.",
+    logo: '../../public/worknet-logo.png',
+  },
+  {
+    file: 'gemfort.png',
+    eyebrow: PRODUCT_EYEBROW,
+    title: 'GemFort',
+    sub: 'Trusted gems. Clear records. Real connections.',
+    logo: '../../public/gemfort-icon.png',
+  },
+  {
+    file: 'hermade.png',
+    eyebrow: PRODUCT_EYEBROW,
+    title: 'Hermade',
+    sub: 'Start small. Become discoverable. Build something stronger.',
+    logo: '../../public/hermade-logo.png',
+  },
 ];
 
 mkdirSync(OUT, { recursive: true });
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 for (const { file, ...fields } of CARDS) {
   await page.goto(`${TEMPLATE}?${new URLSearchParams(fields)}`, { waitUntil: 'networkidle' });

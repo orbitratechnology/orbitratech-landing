@@ -9,6 +9,8 @@ import { ScrollReveal } from './motion/ScrollReveal';
 import { SectionHeader } from './SectionHeader';
 import { SpaceBody } from './space/SpaceBody';
 
+const IN_SRI_LANKA = / in Sri Lanka$/;
+
 export default function Services() {
   return (
     <section
@@ -49,7 +51,12 @@ export default function Services() {
                       ))}
                     </ul>
                     <Link href={`/${page.slug}`} className='btn-link mt-6 w-fit'>
-                      {page.linkLabel}
+                      {/* Below 1024px the link stays on one line: "in Sri Lanka" is
+                          kept for screen readers and search, but not shown. */}
+                      <span>
+                        {page.linkLabel.replace(IN_SRI_LANKA, '')}
+                        <span className='max-lg:sr-only'> in Sri Lanka</span>
+                      </span>
                       <ArrowRight className='h-4 w-4 shrink-0' aria-hidden />
                     </Link>
                   </div>

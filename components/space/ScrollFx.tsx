@@ -41,11 +41,15 @@ export function ScrollFx() {
     }
     root.classList.add('no-sda');
 
+    // A backdrop may finish early: `--rest` is how many screens before the
+    // end of the page it comes to rest (app/descent.css). Unset means none.
+    const rest = backdrop ? Number.parseFloat(getComputedStyle(backdrop).getPropertyValue('--rest')) || 0 : 0;
+
     let frame = 0;
     const update = () => {
       frame = 0;
-      const max = root.scrollHeight - window.innerHeight;
-      backdrop?.style.setProperty('--scroll-p', String(max > 0 ? window.scrollY / max : 0));
+      const max = root.scrollHeight - window.innerHeight * (1 + rest);
+      backdrop?.style.setProperty('--scroll-p', String(max > 0 ? Math.min(1, window.scrollY / max) : 0));
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(update);

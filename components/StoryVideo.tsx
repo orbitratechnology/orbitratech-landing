@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { Play } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 import { STORY_VIDEO } from '@/lib/home-content';
 
@@ -8,72 +9,97 @@ import { STORY_VIDEO } from '@/lib/home-content';
  * The short story film. It is silent with its captions on screen, so it is
  * muted by definition and has a text version below it.
  *
+ * It plays by itself, with no player controls on show: it starts when a
+ * quarter of it is on screen, loops, and stops while it is off screen. The
+ * film is also a button, so a click, a tap, or Enter pauses and resumes it
+ * (WCAG 2.2.2). A play mark appears only when it will not start on its own:
+ * after the visitor pauses it, under reduced motion, or when the browser
+ * refuses to autoplay.
+ *
  * Nothing downloads until the player nears the viewport: `preload="none"`
  * everywhere, plus `loading="lazy"` where the browser supports it on video.
- * It then plays only while at least half of it is visible, never under
- * reduced motion, and never again after the visitor pauses it themselves.
  */
 export function StoryVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
+  // False once the visitor pauses the film, and under reduced motion until
+  // they start it themselves.
+  const mayAutoplay = useRef(true);
+  const [playing, setPlaying] = useState(false);
+  const [waitingForVisitor, setWaitingForVisitor] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    // True until the visitor pauses the film themselves.
-    let mayAutoplay = true;
-    let pausedByScroll = false;
+    // Under reduced motion the play mark is shown by CSS (app/home.css).
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) mayAutoplay.current = false;
 
-    const onPause = () => {
-      if (!pausedByScroll && !video.ended) mayAutoplay = false;
-    };
     const onPlay = () => {
-      mayAutoplay = true;
+      setPlaying(true);
+      setWaitingForVisitor(false);
     };
-    video.addEventListener('pause', onPause);
+    const onPause = () => setPlaying(false);
     video.addEventListener('play', onPlay);
+    video.addEventListener('pause', onPause);
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          pausedByScroll = false;
-          if (mayAutoplay) video.play().catch(() => {});
-        } else if (!video.paused) {
-          pausedByScroll = true;
-          video.pause();
-        }
+        if (!entry.isIntersecting) video.pause();
+        else if (mayAutoplay.current) video.play().catch(() => setWaitingForVisitor(true));
       },
-      { threshold: 0.5 },
+      { threshold: 0.25 },
     );
     observer.observe(video);
 
     return () => {
       observer.disconnect();
-      video.removeEventListener('pause', onPause);
       video.removeEventListener('play', onPlay);
+      video.removeEventListener('pause', onPause);
     };
   }, []);
 
+  const toggle = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      mayAutoplay.current = true;
+      video.play().catch(() => setWaitingForVisitor(true));
+    } else {
+      mayAutoplay.current = false;
+      video.pause();
+      setWaitingForVisitor(true);
+    }
+  };
+
   return (
     <figure className='min-w-0'>
-      <video
-        ref={videoRef}
-        className='story-video block h-auto w-full rounded-2xl border border-[var(--color-rule-ink)] bg-[var(--color-ink-band-2)] shadow-[0_24px_60px_oklch(0%_0_0_/_0.35)]'
-        width={STORY_VIDEO.width}
-        height={STORY_VIDEO.height}
-        poster={STORY_VIDEO.poster}
-        preload='none'
-        controls
-        muted
-        loop
-        playsInline
-        aria-label={STORY_VIDEO.name}
+      <button
+        type='button'
+        onClick={toggle}
+        aria-label={`${playing ? 'Pause' : 'Play'} the film: ${STORY_VIDEO.name}`}
         aria-describedby='story-video-text'
-        // Not in React's types yet: lazy loading for media elements.
-        {...({ loading: 'lazy' } as object)}>
-        <source src={STORY_VIDEO.mp4} type='video/mp4' />
-      </video>
+        data-playing={playing}
+        className='story-video'>
+        <video
+          ref={videoRef}
+          width={STORY_VIDEO.width}
+          height={STORY_VIDEO.height}
+          poster={STORY_VIDEO.poster}
+          preload='none'
+          muted
+          loop
+          playsInline
+          disablePictureInPicture
+          tabIndex={-1}
+          aria-hidden
+          // Not in React's types yet: lazy loading for media elements.
+          {...({ loading: 'lazy' } as object)}>
+          <source src={STORY_VIDEO.mp4} type='video/mp4' />
+        </video>
+        <span className='story-video__play' data-show={waitingForVisitor && !playing} aria-hidden>
+          <Play className='size-6 translate-x-0.5' fill='currentColor' />
+        </span>
+      </button>
       <figcaption
         id='story-video-text'
         className='mt-3 text-[length:var(--text-sm)] text-[var(--color-on-ink-muted)]'>

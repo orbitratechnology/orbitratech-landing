@@ -75,7 +75,7 @@ export default function HowItWorks() {
       <div className='container relative mx-auto max-w-6xl px-6'>
         <SectionHeader {...SECTION_COPY.pricing} />
 
-        <div className='grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-12'>
+        <div className='grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-12'>
           <div id='process' className='scroll-mt-28'>
             <Timeline steps={HOW_IT_WORKS_STEPS} />
           </div>

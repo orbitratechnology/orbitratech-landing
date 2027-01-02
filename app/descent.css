@@ -1,0 +1,325 @@
+/* The descent: the homepage's backdrop (components/space/DescentBackdrop.tsx),
+ * used when a page is wrapped in <SpaceTheme scene='descent'>. It replaces the
+ * deep-space backdrop of space.css with one camera move, from a night sky down
+ * to a beach, and the scroll position is the camera.
+ *
+ * Every layer is fixed behind the page and moves in a straight line over the
+ * whole scroll: it starts at `top` and rises by `--travel`. Nearer things
+ * travel further, which is where the depth comes from. In large-viewport
+ * units, measured down from the top of the screen:
+ *
+ *   layer    starts   travel   so it enters at      and ends at
+ *   sea      144      110      40% of the descent   34 (the horizon)
+ *   shore    236      170      80%                  66 (the waterline)
+ *   palms    see below         85%                  the foot of the screen
+ *
+ * The waves are the one thing here that runs on a clock. They have a pause
+ * control in the footer (`.wave-toggle`), and like all motion on the site they
+ * sit inside `prefers-reduced-motion: no-preference`. Without motion the page
+ * rests on the night sky. */
+
+:root:has(.space-theme--descent) {
+  background: oklch(6.5% 0.02 266);
+}
+
+.space-theme--descent {
+  background-color: oklch(6.5% 0.02 266);
+}
+
+/* An earthly sky has no planets behind the sections. */
+.space-theme--descent .space-body {
+  display: none;
+}
+
+/* No planet rises at the foot of this hero (space.css makes room for one),
+ * so the hero keeps its own bottom padding. */
+.space-theme--descent .hero-stage {
+  padding-bottom: 3.5rem;
+}
+
+@media (min-width: 768px) {
+  .space-theme--descent .hero-stage {
+    padding-bottom: 4rem;
+  }
+}
+
+.descent-bg {
+  /* The descent is over this many screens before the end of the page, so the
+   * beach is complete while the contact section is still on screen, before
+   * the footer slides over it. (ScrollFx.tsx reads this for its fallback.) */
+  --rest: 0.8;
+  /* Where the moon's light meets the horizon. Must match DESCENT.moonX in
+   * scripts/space-art/generate.html: the ripples are scaled about it. */
+  --moon-x: 56%;
+  background: linear-gradient(180deg, oklch(5.5% 0.018 268), oklch(8% 0.028 265) 70%, oklch(9.5% 0.034 262));
+}
+
+.descent-bg > :not(.space-bg__layer) {
+  position: absolute;
+  right: 0;
+  left: 0;
+}
+
+/* Drawn as the background of a layer the size of the screen, not as its own
+ * box, so the browser treats it as page background and the headline stays the
+ * largest contentful paint. */
+.descent-bg__milkyway {
+  --travel: 46lvh;
+  top: 0;
+  height: calc(100lvh + var(--travel));
+  background: url('/space/descent-milkyway.webp') 62% -10lvh / max(125vw, 64rem) auto no-repeat;
+  background-image: image-set(
+    url('/space/descent-milkyway.avif') type('image/avif'),
+    url('/space/descent-milkyway.webp') type('image/webp')
+  );
+  mix-blend-mode: screen;
+}
+
+/* The glow above the horizon. It blends with the stars behind it, so it is
+ * its own layer, moving in step with the sea below it. */
+.descent-bg__haze {
+  --travel: 110lvh;
+  top: 96lvh;
+  height: 48lvh;
+  background: url('/space/descent-haze.webp') 0 0 / 100% 100% no-repeat;
+  background-image: image-set(
+    url('/space/descent-haze.avif') type('image/avif'),
+    url('/space/descent-haze.webp') type('image/webp')
+  );
+  mix-blend-mode: screen;
+}
+
+.descent-bg__sea {
+  --travel: 110lvh;
+  top: 144lvh;
+  height: 82lvh;
+  overflow: hidden;
+  background: url('/space/descent-sea.webp') 0 0 / 100% 100% no-repeat;
+  background-image: image-set(
+    url('/space/descent-sea.avif') type('image/avif'),
+    url('/space/descent-sea.webp') type('image/webp')
+  );
+}
+
+/* Crests and troughs: mid grey in the picture leaves the water alone. */
+.descent-bg__ripples {
+  position: absolute;
+  inset: 0;
+  background: url('/space/descent-ripples.webp') 0 0 / 100% 100% no-repeat;
+  background-image: image-set(
+    url('/space/descent-ripples.avif') type('image/avif'),
+    url('/space/descent-ripples.webp') type('image/webp')
+  );
+  mix-blend-mode: hard-light;
+  transform-origin: var(--moon-x) 0;
+}
+
+/* Calm water at the horizon: the ripples there are too fine to draw, so a
+ * second copy of the sea fades in over them. */
+.descent-bg__sea::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  mask-image: linear-gradient(to bottom, black 1%, transparent 15%);
+}
+
+.descent-bg__shore {
+  --travel: 170lvh;
+  top: 236lvh;
+  height: 56lvh;
+  /* Never narrower than twice its height, so the scallops of the waterline
+   * stay shallow on a tall screen; the extra is cropped at the sides. */
+  background: url('/space/descent-shore.webp') var(--moon-x) 0 / max(100%, 112lvh) 100% no-repeat;
+}
+
+/* Two washes of foam that take turns running up the sand. */
+.descent-bg__foam {
+  position: absolute;
+  top: -5lvh;
+  right: -1%;
+  left: -1%;
+  height: 15lvh;
+  background: var(--moon-x) 0 / max(100%, 75lvh) 100% no-repeat;
+  translate: 0 3lvh;
+}
+
+.descent-bg__foam--a {
+  background-image: url('/space/descent-foam-a.webp');
+}
+
+.descent-bg__foam--b {
+  background-image: url('/space/descent-foam-b.webp');
+  translate: 0 7lvh;
+  opacity: 0.55;
+}
+
+/* Nearest the camera, so they travel furthest and arrive last. */
+.descent-bg__palms {
+  --palm-height: min(78lvh, 80vw);
+  --travel: 520lvh;
+  top: calc(100lvh + var(--travel) - var(--palm-height));
+  height: var(--palm-height);
+}
+
+.descent-bg__palm {
+  position: absolute;
+  bottom: -3%;
+  height: 100%;
+  aspect-ratio: 760 / 1100;
+  background: url('/space/descent-palm.webp') center / contain no-repeat;
+  /* The foot of the trunk, which is what it sways about. */
+  transform-origin: 24% 100%;
+}
+
+.descent-bg__palm--left {
+  left: max(-9vw, -7rem);
+}
+
+.descent-bg__palm--right {
+  right: max(-8vw, -6rem);
+  height: 80%;
+  /* Mirrored about its middle, so it stays in its box. */
+  transform-origin: 50% 100%;
+  scale: -1 1;
+}
+
+/* Each loop ends on the scale at which the picture repeats (DESCENT.loop in
+ * the generator, 1.6). The steps follow 1.6 to the power of the progress, so
+ * the waves keep one speed across the join. */
+@keyframes descent-ripples-roll {
+  0% {
+    scale: 1;
+  }
+  12.5% {
+    scale: 1.0605;
+  }
+  25% {
+    scale: 1.1247;
+  }
+  37.5% {
+    scale: 1.1927;
+  }
+  50% {
+    scale: 1.2649;
+  }
+  62.5% {
+    scale: 1.3415;
+  }
+  75% {
+    scale: 1.4227;
+  }
+  87.5% {
+    scale: 1.5088;
+  }
+  100% {
+    scale: 1.6;
+  }
+}
+
+/* Runs up the sand, slows, then slides back as it dissolves. */
+@keyframes descent-foam-wash {
+  0% {
+    translate: 0 -2lvh;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  46% {
+    translate: 0 7lvh;
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  60% {
+    translate: 0 7.4lvh;
+    opacity: 0.7;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    translate: 0 4lvh;
+    opacity: 0;
+  }
+}
+
+@keyframes descent-palm-sway {
+  from {
+    rotate: -0.9deg;
+  }
+  to {
+    rotate: 1.1deg;
+  }
+}
+
+/* The pause control in the footer: only there while the waves are moving. */
+.wave-toggle {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .descent-bg > :not(.space-bg__layer) {
+      animation: space-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0% calc(100% - var(--rest) * 100lvh);
+    }
+  }
+
+  /* Fallback (components/space/ScrollFx.tsx sets --scroll-p from 0 to 1). */
+  .no-sda .descent-bg > :not(.space-bg__layer) {
+    translate: 0 calc(var(--scroll-p, 0) * var(--travel) * -1);
+  }
+
+  .descent-bg__ripples {
+    animation: descent-ripples-roll 18s linear infinite;
+  }
+
+  .descent-bg__foam {
+    animation: descent-foam-wash 13s cubic-bezier(0.2, 0.7, 0.3, 1) infinite both;
+  }
+
+  .descent-bg__foam--b {
+    animation-delay: -6.5s;
+  }
+
+  .descent-bg__palm {
+    animation: descent-palm-sway 7s ease-in-out infinite alternate;
+  }
+
+  .descent-bg__palm--right {
+    animation-duration: 8.5s;
+    animation-delay: -3s;
+  }
+
+  .space-theme:has(.wave-toggle input:checked) :is(.descent-bg__ripples, .descent-bg__foam, .descent-bg__palm) {
+    animation-play-state: paused;
+  }
+
+  .space-theme--descent .wave-toggle {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: color var(--dur-fast);
+  }
+
+  .wave-toggle:hover {
+    color: var(--color-ink);
+  }
+
+  .wave-toggle:has(input:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .wave-toggle__play,
+  .wave-toggle:has(input:checked) .wave-toggle__pause {
+    display: none;
+  }
+
+  .wave-toggle:has(input:checked) .wave-toggle__play {
+    display: inline;
+  }
+}

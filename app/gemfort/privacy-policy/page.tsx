@@ -11,18 +11,22 @@ import GemFortLegalPage, {
   type LegalNavItem,
 } from '@/components/GemFortLegalPage';
 import { CONTACT_EMAIL } from '@/lib/constants';
+import { socialPreview } from '@/lib/page-metadata';
 
 const description =
   'Privacy Policy for GemFort: what data GemFort collects, why, who sees it, where it is stored, how long it is kept, and your rights under the Sri Lanka Personal Data Protection Act.';
 
+const TITLE = 'Privacy Policy | GemFort by Orbitra Tech';
+
 export const metadata: Metadata = {
-  title: { absolute: 'Privacy Policy | GemFort by Orbitra Tech' },
+  title: { absolute: TITLE },
   description,
   // Legal pages have no markdown twin; the summary is the meta description.
   other: { 'ai-summary': description },
   alternates: {
     canonical: 'https://www.orbitratech.net/gemfort/privacy-policy',
   },
+  ...socialPreview(TITLE, description, 'https://www.orbitratech.net/gemfort/privacy-policy'),
 };
 
 const navItems: LegalNavItem[] = [

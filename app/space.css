@@ -41,9 +41,30 @@
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
+  /* Each glow fades on an eased curve (several stops), not a straight ramp,
+   * so it has no visible edge. */
   background:
-    radial-gradient(ellipse 90% 55% at 50% -8%, oklch(32% 0.13 255 / 0.55), transparent 70%),
-    linear-gradient(180deg, oklch(10% 0.035 268), oklch(13% 0.045 263) 55%, oklch(9.5% 0.03 268));
+    radial-gradient(
+      ellipse 90% 55% at 50% -8%,
+      oklch(32% 0.13 255 / 0.55),
+      oklch(32% 0.13 255 / 0.41) 16%,
+      oklch(32% 0.13 255 / 0.25) 32%,
+      oklch(32% 0.13 255 / 0.11) 48%,
+      oklch(32% 0.13 255 / 0.03) 62%,
+      transparent 74%
+    ),
+    linear-gradient(in oklab 180deg, oklch(10% 0.035 268), oklch(13% 0.045 263) 55%, oklch(9.5% 0.03 268));
+}
+
+/* Fine grain over the whole sky. Dark gradients band on 8-bit screens; a
+ * little noise breaks the bands up. Static, and drawn once as a small tile. */
+.space-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .75 0 0 0 0 .85 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px;
+  opacity: 0.055;
 }
 
 .space-bg__layer {
@@ -53,6 +74,8 @@
   background-repeat: repeat;
 }
 
+/* The star tiles are saved at 1024px and shown at these sizes, so they stay
+ * sharp on high-density screens. */
 .space-bg__stars--far {
   --travel: 14vh;
   background-image: url('/space/stars-far.webp');
@@ -91,7 +114,8 @@
   height: 100lvh;
   aspect-ratio: auto;
   background: url('/space/nebula-b.webp') right -12vw top -8vh / max(70vw, 42rem) auto no-repeat;
-  opacity: 0.8;
+  background-image: image-set(url('/space/nebula-b.avif') type('image/avif'), url('/space/nebula-b.webp') type('image/webp'));
+  opacity: 0.75;
 }
 
 .space-bg__nebula--b {
@@ -99,7 +123,8 @@
   top: 120%;
   left: -18%;
   background-image: url('/space/nebula-a.webp');
-  opacity: 0.95;
+  background-image: image-set(url('/space/nebula-a.avif') type('image/avif'), url('/space/nebula-a.webp') type('image/webp'));
+  opacity: 0.85;
 }
 
 .space-bg__nebula--c {
@@ -107,7 +132,8 @@
   top: 290%;
   right: -16%;
   background-image: url('/space/nebula-b.webp');
-  opacity: 0.75;
+  background-image: image-set(url('/space/nebula-b.avif') type('image/avif'), url('/space/nebula-b.webp') type('image/webp'));
+  opacity: 0.72;
   rotate: 180deg;
 }
 
@@ -177,14 +203,26 @@
 /* ------------------------------------------------------------------ */
 
 .space-theme .hero-stage {
+  /* The part of the planet that shows above the hero's bottom edge. */
+  --horizon-cap: max(10.5vw, 6.3rem);
   background: transparent;
+  /* The client names stop above the horizon, so no text sits on its glow. */
+  padding-bottom: calc(var(--horizon-cap) + 1.5rem);
 }
 
 /* Ambient film and its still, fading into the backdrop at the bottom. */
 .hero-media {
   position: absolute;
   inset: 0;
-  mask-image: linear-gradient(to bottom, black 45%, transparent 92%);
+  mask-image: linear-gradient(
+    to bottom,
+    black 40%,
+    rgb(0 0 0 / 0.82) 54%,
+    rgb(0 0 0 / 0.55) 66%,
+    rgb(0 0 0 / 0.28) 77%,
+    rgb(0 0 0 / 0.09) 87%,
+    transparent 96%
+  );
 }
 
 .hero-media {
@@ -205,8 +243,15 @@
   object-fit: cover;
 }
 
-.hero-media video:not([src]) {
-  display: none;
+/* The film fades in over its still once it is really playing, so the two
+ * blend into each other and nothing pops. */
+.hero-media video {
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-in-out);
+}
+
+.hero-media video[data-playing] {
+  opacity: 1;
 }
 
 /* A planet's horizon along the foot of the hero: one very large disc, of
@@ -217,7 +262,7 @@
   left: 50%;
   width: max(150vw, 90rem);
   aspect-ratio: 1;
-  translate: -50% 89%;
+  translate: -50% 93%;
   border-radius: 50%;
   background: radial-gradient(
     circle at 50% 0%,
@@ -236,7 +281,7 @@
 
 @keyframes hero-horizon-rise {
   to {
-    translate: -50% 80%;
+    translate: -50% 82%;
   }
 }
 
@@ -275,6 +320,13 @@
       animation-range: exit 10% exit 75%;
     }
 
+    /* The client names are gone before the rising planet reaches them. */
+    .space-theme .hero-work {
+      animation: hero-content-leave linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 22%;
+    }
+
     .space-theme .hero-orbit {
       animation: hero-visual-leave linear both;
       animation-timeline: --hero;
@@ -290,15 +342,17 @@
 
 .space-theme .orbit-core {
   border: 0;
-  background: url('/space/planet-orbitra.webp') center / 126% no-repeat;
+  background: url('/space/planet-orbitra-core.webp') center / 126% no-repeat;
   box-shadow: 0 0 60px oklch(77% 0.13 235 / 0.45);
   color: oklch(100% 0 0);
-  text-shadow: 0 1px 8px oklch(0% 0 0 / 0.7);
+  text-shadow:
+    0 1px 3px oklch(16% 0.09 262 / 0.9),
+    0 1px 10px oklch(16% 0.09 262 / 0.8);
 }
 
 .space-theme .orbit-core svg {
   color: oklch(100% 0 0);
-  filter: drop-shadow(0 1px 6px oklch(0% 0 0 / 0.6));
+  filter: drop-shadow(0 1px 6px oklch(16% 0.09 262 / 0.75));
 }
 
 .space-theme .orbit-dot {
@@ -311,7 +365,7 @@
   border-color: oklch(100% 0 0 / 0.7);
   box-shadow:
     0 0 0 1px oklch(77% 0.13 235 / 0.25),
-    0 14px 40px oklch(0% 0 0 / 0.5),
+    0 14px 40px var(--color-shadow),
     0 0 50px oklch(77% 0.13 235 / 0.18);
 }
 
@@ -326,6 +380,15 @@
   max-width: none;
   pointer-events: none;
   user-select: none;
+}
+
+/* Below 1440px there is no empty margin beside the text, so a planet can pass
+ * behind a heading or a paragraph. There it is dimmed to a distant shape,
+ * which keeps every text colour above 4.5:1 even on its brightest part. */
+@media (max-width: 1439px) {
+  .space-body {
+    opacity: 0.26;
+  }
 }
 
 @keyframes space-body-drift {
@@ -504,18 +567,18 @@
   background-image: linear-gradient(180deg, oklch(100% 0 0 / 0.045), transparent 42%);
 }
 
+/* Border, glow and lift change together, on one duration and one curve. */
 .space-theme article {
-  transition:
-    border-color var(--dur-base),
-    box-shadow var(--dur-base),
-    translate var(--dur-base) var(--ease-out);
+  transition-property: border-color, box-shadow, translate;
+  transition-duration: var(--dur-base);
+  transition-timing-function: var(--ease-out);
 }
 
 .space-theme article:hover {
   border-color: oklch(77% 0.13 235 / 0.55);
   box-shadow:
     0 0 0 1px oklch(77% 0.13 235 / 0.2),
-    0 24px 60px oklch(0% 0 0 / 0.45),
+    0 24px 60px var(--color-shadow),
     0 0 70px oklch(77% 0.13 235 / 0.14);
 }
 
@@ -552,7 +615,7 @@
 }
 
 .space-theme .site-nav::after {
-  box-shadow: 0 8px 32px oklch(0% 0 0 / 0.5);
+  box-shadow: 0 8px 32px var(--color-shadow);
 }
 
 .space-theme footer {
@@ -570,13 +633,34 @@
 /* Story band and call-to-action bands: a nebula of their own. */
 .space-theme .ink-band {
   background:
-    radial-gradient(ellipse 60% 70% at 85% 10%, oklch(45% 0.17 245 / 0.32), transparent 70%),
-    radial-gradient(ellipse 55% 60% at 5% 95%, oklch(45% 0.17 262 / 0.26), transparent 70%);
+    radial-gradient(
+      ellipse 60% 70% at 85% 10%,
+      oklch(45% 0.17 245 / 0.32),
+      oklch(45% 0.17 245 / 0.23) 18%,
+      oklch(45% 0.17 245 / 0.13) 36%,
+      oklch(45% 0.17 245 / 0.05) 54%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 55% 60% at 5% 95%,
+      oklch(45% 0.17 262 / 0.26),
+      oklch(45% 0.17 262 / 0.19) 18%,
+      oklch(45% 0.17 262 / 0.11) 36%,
+      oklch(45% 0.17 262 / 0.04) 54%,
+      transparent 72%
+    );
   border-block: 1px solid var(--color-rule);
 }
 
 .space-theme .contact-stage {
-  background: radial-gradient(ellipse 60% 50% at 50% 0%, oklch(45% 0.17 245 / 0.2), transparent 70%);
+  background: radial-gradient(
+    ellipse 60% 50% at 50% 0%,
+    oklch(45% 0.17 245 / 0.2),
+    oklch(45% 0.17 245 / 0.145) 18%,
+    oklch(45% 0.17 245 / 0.08) 36%,
+    oklch(45% 0.17 245 / 0.03) 54%,
+    transparent 72%
+  );
 }
 
 /* Illustration panels: the mock-ups float in a small patch of sky. */
@@ -584,7 +668,14 @@
   border: 1px solid var(--color-rule);
   background:
     url('/space/stars-mid.webp') 0 0 / 320px,
-    radial-gradient(ellipse 80% 90% at 70% 10%, oklch(45% 0.17 245 / 0.5), transparent 70%),
+    radial-gradient(
+      ellipse 80% 90% at 70% 10%,
+      oklch(45% 0.17 245 / 0.5),
+      oklch(45% 0.17 245 / 0.36) 18%,
+      oklch(45% 0.17 245 / 0.2) 36%,
+      oklch(45% 0.17 245 / 0.08) 54%,
+      transparent 72%
+    ),
     oklch(14% 0.05 264);
 }
 
@@ -595,7 +686,7 @@
 }
 
 .space-theme .il-shadow {
-  filter: drop-shadow(0 8px 14px oklch(0% 0 0 / 0.45));
+  filter: drop-shadow(0 8px 14px var(--color-shadow));
 }
 
 /* Brand logos as white marks on the dark tiles. */
@@ -606,7 +697,7 @@
 .space-theme .logo-tile img:not([data-opaque]) {
   filter: brightness(0) invert(1);
   opacity: 0.82;
-  transition: opacity var(--dur-base);
+  transition: opacity var(--dur-base) var(--ease-out);
 }
 
 .space-theme .logo-tile:hover {
@@ -632,7 +723,14 @@
 .space-theme .project-media {
   background:
     url('/space/stars-far.webp') 0 0 / 300px,
-    radial-gradient(ellipse 90% 90% at 50% 100%, oklch(45% 0.17 245 / 0.4), transparent 70%),
+    radial-gradient(
+      ellipse 90% 90% at 50% 100%,
+      oklch(45% 0.17 245 / 0.4),
+      oklch(45% 0.17 245 / 0.29) 18%,
+      oklch(45% 0.17 245 / 0.16) 36%,
+      oklch(45% 0.17 245 / 0.06) 54%,
+      transparent 72%
+    ),
     oklch(14% 0.05 264);
 }
 

@@ -9,7 +9,8 @@ import { preload } from 'react-dom';
 export function SpaceBackdrop() {
   // The nebula at the top of the page is the largest thing painted at load and
   // is referenced only from CSS, so announce it in the document head.
-  preload('/space/nebula-b.webp', { as: 'image', fetchPriority: 'high' });
+  // Browsers without AVIF skip this hint and take the WebP named in the CSS.
+  preload('/space/nebula-b.avif', { as: 'image', type: 'image/avif', fetchPriority: 'high' });
 
   return (
     <div className='space-bg' aria-hidden>

@@ -28,6 +28,9 @@
   --color-shadow-soft: oklch(24% 0.04 260 / 0.04);
   --color-shadow-accent: oklch(45% 0.17 240 / 0.22);
   --color-shadow-accent-soft: oklch(45% 0.17 240 / 0.12);
+  /* Heavy shadows (media, floating panels). Shadows carry the hue of the
+   * surface they fall on, never plain black. */
+  --color-shadow-deep: oklch(22% 0.06 262 / 0.3);
   --color-shadow-whatsapp: oklch(45% 0.15 155 / 0.24);
   --color-shadow-whatsapp-soft: oklch(45% 0.15 155 / 0.14);
 
@@ -114,7 +117,8 @@
   --color-surface-tint: oklch(21% 0.065 256);
   --color-ink: oklch(97% 0.008 240);
   --color-ink-muted: oklch(86% 0.025 245);
-  --color-ink-subtle: oklch(73% 0.03 248);
+  /* 77% keeps >= 4.5:1 even over the brightest patch of a nebula. */
+  --color-ink-subtle: oklch(77% 0.03 248);
   --color-accent: oklch(77% 0.13 235);
   --color-accent-strong: oklch(85% 0.1 230);
   --color-accent-muted: oklch(77% 0.13 235 / 0.14);
@@ -126,8 +130,10 @@
   --color-whatsapp: oklch(76% 0.17 152);
   --color-whatsapp-strong: oklch(84% 0.15 152);
   --color-whatsapp-muted: oklch(76% 0.17 152 / 0.14);
-  --color-shadow: oklch(0% 0 0 / 0.45);
-  --color-shadow-soft: oklch(0% 0 0 / 0.28);
+  /* Shadows on the night sky are the sky's own navy, deepened. */
+  --color-shadow: oklch(5% 0.045 268 / 0.5);
+  --color-shadow-soft: oklch(5% 0.045 268 / 0.32);
+  --color-shadow-deep: oklch(4% 0.04 268 / 0.62);
   --color-shadow-accent: oklch(77% 0.13 235 / 0.3);
   --color-shadow-accent-soft: oklch(77% 0.13 235 / 0.16);
   --color-shadow-whatsapp: oklch(76% 0.17 152 / 0.3);

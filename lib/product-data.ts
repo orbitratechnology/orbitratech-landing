@@ -497,6 +497,14 @@ export function createProductMetadata(product: ProductDetails): Metadata {
   const description = product.seoDescription ?? product.description;
   const socialTitle = `${title} | Orbitra Tech`;
   const play = product.googlePlay;
+  // A 1200x630 card (scripts/render-og.mjs). The square logo on its own is
+  // cropped by the large-image preview that link cards use.
+  const socialImage = {
+    url: `/og/${product.id}.png`,
+    width: 1200,
+    height: 630,
+    alt: `${product.title}: ${product.tagline} A product by Orbitra Tech.`,
+  };
 
   return {
     title,
@@ -512,13 +520,13 @@ export function createProductMetadata(product: ProductDetails): Metadata {
       url: product.path,
       title: socialTitle,
       description,
-      images: [product.imageUrl],
+      images: [socialImage],
     },
     twitter: {
       card: 'summary_large_image',
       title: socialTitle,
       description,
-      images: [product.imageUrl],
+      images: [socialImage.url],
     },
   };
 }

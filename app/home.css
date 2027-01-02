@@ -78,7 +78,7 @@
 
 .orbit-card__label {
   font-family: var(--font-display);
-  font-size: clamp(0.625rem, 2.5cqi, 0.8125rem);
+  font-size: clamp(0.75rem, 2.5cqi, 0.8125rem);
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
@@ -122,7 +122,7 @@
     0 0 0 1.6cqi oklch(100% 0 0 / 0.6),
     0 16px 40px var(--color-shadow-accent);
   font-family: var(--font-display);
-  font-size: clamp(0.625rem, 2.5cqi, 0.8125rem);
+  font-size: clamp(0.75rem, 2.5cqi, 0.8125rem);
   font-weight: 700;
   line-height: 1.15;
   text-align: center;
@@ -137,6 +137,31 @@
 
 .orbit-toggle {
   display: none;
+}
+
+/* Client names under the hero: each opens the client's site. */
+.hero-work-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: var(--radius-sm);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    text-decoration-color var(--dur-fast) var(--ease-out);
+}
+
+a.hero-work-link:hover {
+  color: var(--color-ink);
+  text-decoration-color: currentColor;
+}
+
+a.hero-work-link svg {
+  color: var(--color-accent);
 }
 
 @keyframes orbit-arm {
@@ -324,8 +349,22 @@
 
 .ink-band {
   background:
-    radial-gradient(ellipse 60% 55% at 100% 0%, oklch(45% 0.17 240 / 0.4), transparent 70%),
-    radial-gradient(ellipse 50% 50% at 0% 100%, oklch(45% 0.17 240 / 0.22), transparent 70%),
+    radial-gradient(
+      ellipse 60% 55% at 100% 0%,
+      oklch(45% 0.17 240 / 0.4),
+      oklch(45% 0.17 240 / 0.29) 18%,
+      oklch(45% 0.17 240 / 0.16) 36%,
+      oklch(45% 0.17 240 / 0.06) 54%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 50% 50% at 0% 100%,
+      oklch(45% 0.17 240 / 0.22),
+      oklch(45% 0.17 240 / 0.16) 18%,
+      oklch(45% 0.17 240 / 0.09) 36%,
+      oklch(45% 0.17 240 / 0.035) 54%,
+      transparent 72%
+    ),
     var(--color-ink-band);
   color: var(--color-on-ink);
 }
@@ -349,10 +388,59 @@
   translate: -0.2rem 0;
 }
 
-/* Native controls on a dark player. */
+/* The story film (components/StoryVideo.tsx). The whole film is one button
+ * that pauses and resumes it; there are no player controls. */
 .story-video {
+  position: relative;
+  display: block;
+  width: 100%;
   aspect-ratio: 16 / 9;
-  color-scheme: dark;
+  overflow: hidden;
+  border: 1px solid var(--color-rule-ink);
+  border-radius: var(--radius-lg);
+  background: var(--color-ink-band-2);
+  box-shadow: 0 24px 60px var(--color-shadow-deep);
+  cursor: pointer;
+}
+
+.story-video:focus-visible {
+  outline: 2px solid var(--color-on-ink);
+  outline-offset: 3px;
+}
+
+.story-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Shown only when the film will not start by itself. */
+.story-video__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  width: 4rem;
+  height: 4rem;
+  margin: auto;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-accent-bright);
+  color: var(--color-ink-band);
+  box-shadow: 0 8px 28px var(--color-shadow-deep);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.story-video__play[data-show='true'] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-video[data-playing='false'] .story-video__play {
+    opacity: 1;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -473,10 +561,9 @@
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-md);
   background: var(--color-paper-2);
-  transition:
-    border-color var(--dur-base),
-    box-shadow var(--dur-base),
-    translate var(--dur-base) var(--ease-out);
+  transition-property: border-color, box-shadow, translate;
+  transition-duration: var(--dur-base);
+  transition-timing-function: var(--ease-out);
 }
 
 .logo-tile:hover {
@@ -608,7 +695,7 @@
   width: 40%;
   height: auto;
   border-radius: 0.875rem;
-  box-shadow: 0 20px 50px oklch(0% 0 0 / 0.55);
+  box-shadow: 0 20px 50px var(--color-shadow-deep);
 }
 
 .product-screen[data-slot='0'] {

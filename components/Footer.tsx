@@ -169,6 +169,17 @@ export default async function Footer() {
               Privacy Policy
             </Link>
             <CookieSettingsButton className='cursor-pointer font-semibold transition-colors hover:text-[var(--color-ink)]' />
+            {/* Pauses the waves in the homepage's backdrop. Shown only there,
+                and only while they are moving (app/descent.css). */}
+            <label className='wave-toggle'>
+              <input type='checkbox' className='sr-only' aria-label='Pause the waves' />
+              <span className='wave-toggle__pause' aria-hidden>
+                Pause the waves
+              </span>
+              <span className='wave-toggle__play' aria-hidden>
+                Play the waves
+              </span>
+            </label>
             <p>Engineered in Sri Lanka</p>
           </div>
         </div>

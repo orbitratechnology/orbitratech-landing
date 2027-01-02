@@ -35,7 +35,7 @@ export function GooglePlayBadge({
         className={size === 'lg' ? 'size-8' : 'size-7'}
       />
       <span className='flex flex-col items-start leading-none'>
-        <span className='text-[0.6875rem] font-medium uppercase tracking-[0.06em] text-white/80'>
+        <span className='text-xs font-medium uppercase tracking-[0.06em] text-white/80'>
           Get it on
         </span>
         <span

@@ -59,7 +59,7 @@ const servicesJsonLd = {
 // Section order is mirrored by lib/md/renderers/home.ts.
 export default function Home() {
   return (
-    <SpaceTheme>
+    <SpaceTheme scene='descent'>
       <PageMotion />
       <Nav />
       <main id='content' tabIndex={-1} className='min-w-0 outline-none'>

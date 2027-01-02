@@ -8,18 +8,22 @@ import GemFortLegalPage, {
   LegalSection,
   type LegalNavItem,
 } from '@/components/GemFortLegalPage';
+import { socialPreview } from '@/lib/page-metadata';
 
 const description =
   'Terms and Conditions for GemFort, including GemNet, GemTrack, public listings, verification, user content, third-party services, account deletion, and liability.';
 
+const TITLE = 'Terms and Conditions | GemFort by Orbitra Tech';
+
 export const metadata: Metadata = {
-  title: { absolute: 'Terms and Conditions | GemFort by Orbitra Tech' },
+  title: { absolute: TITLE },
   description,
   // Legal pages have no markdown twin; the summary is the meta description.
   other: { 'ai-summary': description },
   alternates: {
     canonical: 'https://www.orbitratech.net/gemfort/terms-and-conditions',
   },
+  ...socialPreview(TITLE, description, 'https://www.orbitratech.net/gemfort/terms-and-conditions'),
 };
 
 const navItems: LegalNavItem[] = [

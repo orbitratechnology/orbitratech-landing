@@ -1,18 +1,15 @@
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import Link from 'next/link';
 
 import { CLIENT_PROJECTS } from '@/lib/client-projects';
 import { RESPONSE_TIME, SITE_NAME, WHATSAPP_URL } from '@/lib/constants';
 import { HERO, HERO_TRUST_POINTS } from '@/lib/home-content';
 import { OrbitScene } from './illustrations/OrbitScene';
-import { HeroMedia } from './space/HeroMedia';
 import { WhatsAppIcon } from './ui/whatsapp-icon';
 
 export default function Hero() {
   return (
     <section className='hero-intro hero-stage relative flex min-h-[100svh] flex-col justify-center overflow-hidden pt-28 pb-14 md:pt-36 md:pb-16'>
-      <HeroMedia />
-      <div className='hero-horizon' aria-hidden />
       <div className='container relative mx-auto grid max-w-6xl items-center gap-10 px-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12'>
         <div className='hero-copy min-w-0 text-center lg:text-left'>
           <h1>
@@ -72,17 +69,26 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className='container relative mx-auto mt-12 max-w-6xl px-6 md:mt-20'>
-        <div className='flex flex-col items-center gap-x-8 gap-y-3 pt-6 lg:flex-row'>
+      <div className='hero-work container relative mx-auto mt-12 max-w-6xl px-6 md:mt-20'>
+        <div className='flex flex-col items-center gap-x-8 gap-y-1 pt-6 lg:flex-row lg:items-baseline'>
           <p className='shrink-0 text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-ink-subtle)]'>
             Recent client work
           </p>
-          <ul className='flex flex-wrap justify-center gap-x-6 gap-y-2 lg:justify-start'>
+          <ul className='flex flex-wrap justify-center gap-x-6 lg:justify-start'>
             {CLIENT_PROJECTS.map((project) => (
               <li
                 key={project.id}
                 className='font-[family-name:var(--font-display)] text-sm font-semibold text-[var(--color-ink-muted)]'>
-                {project.name}
+                {project.url ? (
+                  <a href={project.url} target='_blank' rel='noopener noreferrer' className='hero-work-link'>
+                    {project.name}
+                    <ArrowUpRight className='size-3.5 shrink-0' aria-hidden />
+                    <span className='sr-only'>(opens in a new tab)</span>
+                  </a>
+                ) : (
+                  // No public site to link to (see the card in the work section).
+                  <span className='hero-work-link'>{project.name}</span>
+                )}
               </li>
             ))}
           </ul>

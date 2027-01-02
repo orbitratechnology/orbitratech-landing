@@ -3,9 +3,9 @@ import type { CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
 
 const BODIES = {
-  orbitra: { src: '/space/planet-orbitra.webp', size: 720 },
-  moon: { src: '/space/planet-moon.webp', size: 320 },
-  ringed: { src: '/space/planet-ringed.webp', size: 640 },
+  orbitra: { src: '/space/planet-orbitra.webp', size: 900 },
+  moon: { src: '/space/planet-moon.webp', size: 420 },
+  ringed: { src: '/space/planet-ringed.webp', size: 760 },
 } as const;
 
 /**
@@ -27,7 +27,7 @@ export function SpaceBody({
 }) {
   const { src, size } = BODIES[body];
   return (
-    // Already a small WebP at its display size, so next/image has nothing to add.
+    // Already a small WebP, sized for high-density screens, so next/image has nothing to add.
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}

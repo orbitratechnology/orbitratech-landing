@@ -7,12 +7,12 @@ import { createEmailUrl, createWhatsAppUrl } from '@/lib/constants';
 import { WhatsAppIcon } from './ui/whatsapp-icon';
 
 const FIELD_CLASS =
-  'form-field mt-1.5 w-full rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper)] px-4 py-3 text-sm text-[var(--color-ink)] outline-none transition-shadow placeholder:text-[var(--color-ink-subtle)] focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]';
+  'form-field mt-1.5 w-full rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper)] px-4 py-3 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-subtle)]';
 
 const LABEL_CLASS = 'block text-sm font-semibold text-[var(--color-ink)]';
 
 const OPTIONAL = (
-  <span className='font-normal text-[var(--color-ink-subtle)]'>(optional)</span>
+  <span className='font-medium text-[var(--color-ink-subtle)]'>(optional)</span>
 );
 
 // Values match the `?service=` param that service landing pages link with.
@@ -88,14 +88,15 @@ function syncValidityForAssistiveTech(form: HTMLFormElement, announcer: HTMLElem
 
   const announceError = (el: Field) => {
     const error = el.dataset.error ? document.getElementById(el.dataset.error) : null;
-    if (!error) return;
+    if (!(error instanceof HTMLElement)) return;
     const label = el.labels?.[0]?.textContent?.trim();
     clearTimeout(announceTimer);
     announcer.textContent = '';
     announcedField = el;
     // Wait until the screen reader has read the field that receives focus next.
     announceTimer = setTimeout(() => {
-      announcer.textContent = `${label ? `${label}: ` : ''}Error: ${error.textContent?.trim() ?? ''}`;
+      // innerText, not textContent: it leaves out the message that is hidden.
+      announcer.textContent = `${label ? `${label}: ` : ''}Error: ${error.innerText.trim()}`;
     }, 500);
   };
 
@@ -231,7 +232,9 @@ export default function WhatsAppContactForm() {
             data-error={`${ids.name}-error`}
             required
           />
-          <FieldError id={`${ids.name}-error`}>Enter your name.</FieldError>
+          <FieldError id={`${ids.name}-error`}>
+            Your name is missing. Add it so we know who to reply to.
+          </FieldError>
         </div>
         <div>
           <label htmlFor={ids.email} className={LABEL_CLASS}>
@@ -249,7 +252,10 @@ export default function WhatsAppContactForm() {
             required
           />
           <FieldError id={`${ids.email}-error`}>
-            Enter an email address, like name@company.com.
+            <span data-when='empty'>Your email address is missing. We reply to this address.</span>
+            <span data-when='format'>
+              This email address is not complete. It needs an @ and a domain, like name@company.com.
+            </span>
           </FieldError>
         </div>
         <label className={LABEL_CLASS}>
@@ -298,7 +304,7 @@ export default function WhatsAppContactForm() {
           required
         />
         <FieldError id={`${ids.details}-error`}>
-          Tell us a little about what you need.
+          This box is empty. A sentence or two about what you need is enough.
         </FieldError>
       </div>
       <div className='grid gap-4 sm:grid-cols-2'>

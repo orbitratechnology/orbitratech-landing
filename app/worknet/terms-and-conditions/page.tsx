@@ -1,25 +1,29 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getCopyrightYear } from '@/lib/copyright-year';
+import { socialPreview } from '@/lib/page-metadata';
 
 const description =
   'Terms and Conditions for Worknet - Read about our service overview, user eligibility, account responsibilities, and legal disclaimers.';
 
+const TITLE = 'Terms & Conditions | Worknet by Orbitra Tech';
+
 export const metadata: Metadata = {
-  title: { absolute: 'Terms & Conditions | Worknet by Orbitra Tech' },
+  title: { absolute: TITLE },
   description,
   // Legal pages have no markdown twin; the summary is the meta description.
   other: { 'ai-summary': description },
   alternates: {
     canonical: 'https://www.orbitratech.net/worknet/terms-and-conditions',
   },
+  ...socialPreview(TITLE, description, 'https://www.orbitratech.net/worknet/terms-and-conditions'),
 };
 
 export default async function TermsAndConditions() {
   const year = await getCopyrightYear();
 
   return (
-    <div className='min-h-dvh bg-slate-50 text-slate-900 overflow-x-hidden'>
+    <div className='min-h-dvh bg-[var(--color-paper)] text-[var(--color-ink)] overflow-x-hidden'>
       <div className='max-w-[1100px] mx-auto px-6 py-20 relative'>
         <Link
           href='/'
@@ -27,14 +31,14 @@ export default async function TermsAndConditions() {
           ← Back to home
         </Link>
 
-        <header className='text-left mb-20 border-b-2 border-slate-200 pb-10'>
+        <header className='text-left mb-20 border-b-2 border-[var(--color-rule)] pb-10'>
           <div className='inline-block bg-sky-500/10 text-sky-500 px-4 py-1.5 rounded-full text-[0.85rem] font-bold mb-3'>
             Last Updated: April 1, 2026
           </div>
-          <h1 className='text-[clamp(2.5rem,8vw,4.5rem)] font-black tracking-tight leading-tight mb-4 text-slate-900'>
+          <h1 className='text-[clamp(2.5rem,8vw,4.5rem)] font-black tracking-tight leading-tight mb-4 text-[var(--color-ink)]'>
             Terms & Conditions
           </h1>
-          <p className='text-slate-600 text-xl font-medium max-w-[700px]'>
+          <p className='text-[var(--color-ink-muted)] text-xl font-medium max-w-[700px]'>
             Please read these terms carefully before using Worknet. By using the
             platform, you agree to these legally binding terms.
           </p>
@@ -61,7 +65,7 @@ export default async function TermsAndConditions() {
                 <li key={item.id} className='mb-4'>
                   <a
                     href={`#${item.id}`}
-                    className='text-slate-600 text-[0.9rem] font-semibold block hover:text-sky-600'>
+                    className='text-[var(--color-ink-muted)] text-[0.9rem] font-semibold block hover:text-sky-600'>
                     {item.text}
                   </a>
                 </li>
@@ -71,10 +75,10 @@ export default async function TermsAndConditions() {
 
           <main id='content' tabIndex={-1} className='outline-none'>
             <section id='overview' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 1. Overview of the Service
               </h2>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 Worknet is a localized service discovery platform operated by{' '}
                 <strong className='font-bold'>Orbitra Tech</strong>. Our primary
                 role is enabling connections between service providers and those
@@ -97,10 +101,10 @@ export default async function TermsAndConditions() {
             </section>
 
             <section id='eligibility' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 2. Eligibility
               </h2>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 To access or use Worknet, you must be at least 18 years of age.
                 If you are under 18, you may only use the app under the direct
                 supervision of a legal guardian. You agree to provide accurate,
@@ -109,10 +113,10 @@ export default async function TermsAndConditions() {
             </section>
 
             <section id='accounts' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 3. User Accounts
               </h2>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 While browsing is available without an account, certain features
                 require registration:
               </p>
@@ -121,7 +125,7 @@ export default async function TermsAndConditions() {
                 <ListItem text='Leaving reviews and submitting ratings.' />
                 <ListItem text='Saving favorite providers and reporting misconduct.' />
               </ul>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 You are solely responsible for all activity that occurs under
                 your account and for maintaining the confidentiality of your
                 login credentials.
@@ -129,10 +133,10 @@ export default async function TermsAndConditions() {
             </section>
 
             <section id='providers' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 4. Service Provider Responsibilities
               </h2>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 Providers listing services on Worknet agree to:
               </p>
               <ul className='list-none my-4'>
@@ -140,17 +144,17 @@ export default async function TermsAndConditions() {
                 <ListItem text='Provide honest descriptions of their skills and experience.' />
                 <ListItem text='Charge fair prices and honor agreed-upon commitments.' />
               </ul>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 Worknet does not verify the credentials of providers and makes
                 no warranties regarding the quality of their work.
               </p>
             </section>
 
             <section id='conduct' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 5. User Responsibilities & Conduct
               </h2>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 By using the platform, you agree not to:
               </p>
               <ul className='list-none my-4'>
@@ -161,10 +165,10 @@ export default async function TermsAndConditions() {
             </section>
 
             <section id='reviews' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 6. Reviews & Ratings
               </h2>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 Reviews must be based on actual interactions. We reserve the
                 right to remove any review that is determined to be fake,
                 offensive, or irrelevant to the service provided. We do not edit
@@ -173,7 +177,7 @@ export default async function TermsAndConditions() {
             </section>
 
             <section id='disclaimer' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 7. Direct Contact Disclaimer
               </h2>
               <WarningBox>
@@ -185,10 +189,10 @@ export default async function TermsAndConditions() {
             </section>
 
             <section id='liability' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 8. No Liability for Services
               </h2>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 Orbitra Tech is not responsible for any damage, injury,
                 financial loss, or misconduct resulting from an interaction
                 initiated on Worknet. Any disputes regarding quality, pricing,
@@ -198,10 +202,10 @@ export default async function TermsAndConditions() {
             </section>
 
             <section id='property' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 9. Intellectual Property
               </h2>
-              <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                 The &quot;Worknet&quot; name, branding, logo, and source code
                 are the exclusive property of Orbitra Tech. No part of the
                 application may be reproduced or commercially exploited without
@@ -210,14 +214,14 @@ export default async function TermsAndConditions() {
             </section>
 
             <section id='contact' className='mb-16 scroll-mt-10'>
-              <h2 className='text-2xl font-extrabold mb-6 text-slate-900 tracking-tight flex items-center gap-4'>
+              <h2 className='text-2xl font-extrabold mb-6 text-[var(--color-ink)] tracking-tight flex items-center gap-4'>
                 10. Contact Information
               </h2>
-              <div className='bg-white border border-slate-200 border-l-4 border-l-sky-500 rounded-[20px] p-6 my-6 shadow-sm'>
-                <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+              <div className='bg-[var(--color-paper-2)] border border-[var(--color-rule)] border-l-4 border-l-sky-500 rounded-[20px] p-6 my-6 shadow-sm'>
+                <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                   For legal inquiries or reporting violations:
                 </p>
-                <p className='mb-5 text-slate-600 text-[1.05rem] leading-relaxed'>
+                <p className='mb-5 text-[var(--color-ink-muted)] text-[1.05rem] leading-relaxed'>
                   <strong>Orbitra Tech (Pvt) Ltd.</strong>
                   <br />
                   <strong>Email:</strong> hello@orbitratech.net
@@ -230,7 +234,7 @@ export default async function TermsAndConditions() {
           </main>
         </div>
 
-        <footer className='text-center mt-24 py-16 border-t border-slate-200 text-slate-600 font-medium'>
+        <footer className='text-center mt-24 py-16 border-t border-[var(--color-rule)] text-[var(--color-ink-muted)] font-medium'>
           <p>
             &copy; {year} Orbitra Tech. All rights reserved.
           </p>
@@ -245,7 +249,7 @@ export default async function TermsAndConditions() {
 
 function ListItem({ text }: { text: string }) {
   return (
-    <li className="mb-3 flex items-start gap-3 text-slate-600 font-medium before:content-['\2713'] before:text-sky-500 before:font-black">
+    <li className="mb-3 flex items-start gap-3 text-[var(--color-ink-muted)] font-medium before:content-['\2713'] before:text-sky-500 before:font-black">
       <span>{text}</span>
     </li>
   );
@@ -259,8 +263,8 @@ function HighlightBox({
   children: React.ReactNode;
 }) {
   return (
-    <div className='bg-white border text-slate-900 border-slate-200 rounded-[20px] p-6 my-6 shadow-[0_4px_12px_-2px_rgba(0,0,0,0.05)]'>
-      {title && <h4 className='mb-3 text-slate-900 font-bold'>{title}</h4>}
+    <div className='bg-[var(--color-paper-2)] border text-[var(--color-ink)] border-[var(--color-rule)] rounded-[20px] p-6 my-6 shadow-[0_4px_12px_-2px_var(--color-shadow)]'>
+      {title && <h4 className='mb-3 text-[var(--color-ink)] font-bold'>{title}</h4>}
       {children}
     </div>
   );

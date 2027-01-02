@@ -8,18 +8,22 @@ import GemFortLegalPage, {
   LegalSection,
   type LegalNavItem,
 } from '@/components/GemFortLegalPage';
+import { socialPreview } from '@/lib/page-metadata';
 
 const description =
   'Request deletion of your GemFort account and associated personal data.';
 
+const TITLE = 'Delete your GemFort account | GemFort by Orbitra Tech';
+
 export const metadata: Metadata = {
-  title: { absolute: 'Delete your GemFort account | GemFort by Orbitra Tech' },
+  title: { absolute: TITLE },
   description,
   // Legal pages have no markdown twin; the summary is the meta description.
   other: { 'ai-summary': description },
   alternates: {
     canonical: 'https://www.orbitratech.net/gemfort/delete-account',
   },
+  ...socialPreview(TITLE, description, 'https://www.orbitratech.net/gemfort/delete-account'),
 };
 
 const navItems: LegalNavItem[] = [
