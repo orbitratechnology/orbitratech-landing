@@ -114,7 +114,7 @@ export const SERVICE_PAGES: ServicePageData[] = [
     slug: 'mobile-app-development-sri-lanka',
     name: 'Mobile app development',
     title: 'Mobile App Development in Sri Lanka',
-    metaTitle: 'iOS & Android App Development in Sri Lanka',
+    metaTitle: 'Mobile App Development in Sri Lanka: iOS & Android',
     linkLabel: 'Mobile app development in Sri Lanka',
     description:
       'Orbitra Tech builds iOS and Android apps and MVPs for businesses and founders, with product design, backend integration, and app store submission support.',
@@ -348,6 +348,21 @@ export const SERVICE_PAGES: ServicePageData[] = [
     ],
   },
 ];
+
+// Where Orbitra works from and who it serves. Shown on every service page.
+// Orbitra has one office, in Beruwala; everywhere else is served remotely.
+export const SERVICE_AREA_NOTE =
+  'Orbitra Tech is based in Beruwala, in Kalutara District. We work with businesses across Sri Lanka, including Colombo, Galle, and Kandy, and with clients abroad, by video call, email, and WhatsApp.';
+
+/** The 1200x630 social card for a service page (scripts/render-og.mjs). */
+export function serviceOgImage(page: ServicePageData) {
+  return {
+    url: `/og/${page.slug}.png`,
+    width: 1200,
+    height: 630,
+    alt: `${page.title}, by Orbitra Tech`,
+  };
+}
 
 // Shared answer appended to every service page's FAQ.
 export const INTERNATIONAL_FAQ = {

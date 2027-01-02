@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '../tokens.css';
+@import './home.css';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
@@ -49,7 +50,6 @@
   --animate-shiny-text: shiny-text 8s infinite linear;
   --animate-meteor: meteor 5s linear infinite;
   --animate-gradient: gradient 8s linear infinite;
-  --animate-orbit: orbit calc(var(--duration) * 1s) linear infinite;
   --animate-marquee: marquee var(--duration) infinite linear;
   --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
   --font-heading: var(--font-poppins), system-ui, sans-serif;
@@ -90,22 +90,6 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-}
-
-@keyframes orbit {
-  0% {
-    transform: rotate(calc(var(--angle) * 1deg))
-      translateY(calc(var(--radius) * 1px)) rotate(calc(var(--angle) * -1deg));
-  }
-  100% {
-    transform: rotate(calc(var(--angle) * 1deg + 360deg))
-      translateY(calc(var(--radius) * 1px))
-      rotate(calc((var(--angle) * -1deg) - 360deg));
-  }
-}
-
-.animate-orbit {
-  animation: orbit calc(var(--duration) * 1s) linear infinite;
 }
 
 @keyframes shiny-text {
@@ -250,9 +234,42 @@ body {
   outline-offset: 2px;
 }
 
+/* On phones the banner is a compact strip: text beside two stacked buttons,
+ * so it does not cover the hero's actions. */
+@media (max-width: 767px) {
+  .cookie-consent {
+    inset-inline: 0.75rem;
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0.75rem 0.75rem 1rem;
+  }
+
+  .cookie-consent h2 {
+    font-size: var(--text-sm);
+  }
+
+  .cookie-consent p {
+    margin-top: 0.125rem;
+    font-size: var(--text-xs);
+    line-height: 1.45;
+  }
+
+  .cookie-consent__actions {
+    grid-template-columns: minmax(5.5rem, auto);
+    gap: 0.375rem;
+  }
+
+  .cookie-consent__actions .btn-cta {
+    min-height: 2.5rem;
+    padding-inline: 1rem;
+  }
+}
+
 /* Keep keyboard focus from landing underneath the banner. */
 :root:has(.cookie-consent) {
-  scroll-padding-bottom: 15rem;
+  scroll-padding-bottom: 10rem;
 }
 
 /* A corner card on wide screens, clear of the left-aligned hero actions. */
@@ -853,130 +870,6 @@ h4 {
   font-size-adjust: cap-height from-font;
   /* Even line lengths for short multi-line headings. */
   text-wrap: balance;
-}
-
-.service-visual-wrap {
-  height: 7.5rem;
-  overflow: hidden;
-  border-radius: 0.75rem;
-}
-
-.service-visual-showcase {
-  height: min(22rem, 52vw);
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-rule);
-  background: color-mix(in oklch, var(--color-paper-2) 60%, transparent);
-}
-
-.service-visual {
-  height: 100%;
-  width: 100%;
-  opacity: 0.92;
-  transition: opacity var(--dur-base) var(--ease-out);
-}
-
-.service-visual--showcase {
-  opacity: 1;
-}
-
-.service-lottie {
-  display: flex;
-  height: 100%;
-  width: 100%;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: var(--space-md);
-}
-
-.service-lottie__player {
-  height: 100% !important;
-  width: 100% !important;
-  max-height: 100%;
-  max-width: 100%;
-  transform: scale(var(--lottie-scale, 1));
-  transform-origin: center center;
-}
-
-.service-lottie__player svg {
-  height: 100% !important;
-  width: 100% !important;
-  object-fit: contain;
-}
-
-.services-static-fallback {
-  display: block;
-}
-
-@media (min-width: 1024px) {
-  .services-static-fallback {
-    display: none;
-  }
-}
-
-.services-scroll-track {
-  display: none;
-  margin-top: calc(var(--space-2xl) * -1);
-}
-
-@media (min-width: 1024px) {
-  .services-scroll-track {
-    display: block;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .services-scroll-track {
-    display: none !important;
-  }
-
-  .services-static-fallback {
-    display: block !important;
-  }
-
-  .service-panel,
-  .service-visual-panel {
-    will-change: auto;
-  }
-
-  .animate-orbit {
-    animation: none !important;
-    transform: rotate(calc(var(--angle) * 1deg))
-      translateY(calc(var(--radius) * 1px)) rotate(calc(var(--angle) * -1deg));
-  }
-}
-
-.services-stage {
-  isolation: isolate;
-  background:
-    radial-gradient(
-      ellipse 80% 60% at 100% 50%,
-      var(--color-surface-tint),
-      transparent 65%
-    ),
-    var(--color-paper);
-}
-
-.services-timeline-fill {
-  will-change: transform;
-}
-
-.services-timeline-dot:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 4px;
-  border-radius: var(--radius-sm);
-}
-
-.service-panel,
-.service-visual-panel {
-  will-change: opacity, transform;
-}
-
-.service-visual-panel {
-  box-shadow:
-    0 1px 2px var(--color-shadow-soft),
-    0 12px 32px var(--color-shadow);
 }
 
 .dark {

@@ -5,8 +5,9 @@ import {
   PHONE_E164,
   RESPONSE_TIME,
 } from '@/lib/constants';
+import { SECTION_COPY } from '@/lib/home-content';
 import { ScrollReveal } from './motion/ScrollReveal';
-import { BeamCard } from './ui/beam-card';
+import { SectionHeader } from './SectionHeader';
 import { WhatsAppIcon } from './ui/whatsapp-icon';
 import WhatsAppContactForm from './WhatsAppContactForm';
 
@@ -18,19 +19,9 @@ const NEXT_STEPS = [
 
 export default function Contact() {
   return (
-    <section className='deferred-section relative border-t border-[var(--color-rule)] py-20 md:py-28'>
+    <section className='deferred-section contact-stage relative border-t border-[var(--color-rule)] py-20 md:py-28'>
       <div className='container mx-auto max-w-6xl px-6'>
-        <ScrollReveal className='mx-auto mb-12 max-w-2xl text-center'>
-          <p className='section-eyebrow mb-3'>Contact</p>
-          <h2 className='font-[family-name:var(--font-display)] text-[length:var(--text-3xl)] font-bold tracking-tight text-[var(--color-ink)] md:text-[length:var(--text-display-s)]'>
-            Tell us what you are trying to fix
-          </h2>
-          <p className='mt-4 text-[length:var(--text-lg)] text-[var(--color-ink-muted)]'>
-            A short message is enough to start, and there is no commitment. You
-            do not need to know yet whether you need a website, an app, or
-            custom software.
-          </p>
-        </ScrollReveal>
+        <SectionHeader {...SECTION_COPY.contact} />
 
         <div className='mx-auto grid max-w-5xl gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]'>
           <ScrollReveal>
@@ -110,8 +101,7 @@ export default function Contact() {
           </ScrollReveal>
 
           <ScrollReveal delay={0.1}>
-            <BeamCard beamDelay={0} beamSize={120}>
-              <div className='flex h-full flex-col justify-center rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-6 md:p-8'>
+              <div className='flex h-full flex-col justify-center rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-6 shadow-[0_1px_2px_var(--color-shadow-soft),0_16px_44px_var(--color-shadow)] md:p-8'>
                 <div className='flex items-center gap-3'>
                   <span className='flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--color-whatsapp-muted)]'>
                     <WhatsAppIcon className='h-6 w-6 text-[var(--color-whatsapp-strong)]' />
@@ -126,7 +116,6 @@ export default function Contact() {
                 </p>
                 <WhatsAppContactForm />
               </div>
-            </BeamCard>
           </ScrollReveal>
         </div>
       </div>

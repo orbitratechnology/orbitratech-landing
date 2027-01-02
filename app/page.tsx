@@ -1,128 +1,86 @@
 import type { Metadata } from 'next'
-import dynamic from 'next/dynamic'
-import { Suspense, type ReactNode } from 'react'
 
+import About from '@/components/About'
+import ClientWork from '@/components/ClientWork'
+import Contact from '@/components/Contact'
+import FAQ from '@/components/FAQ'
 import Footer from '@/components/Footer'
 import Hero from '@/components/Hero'
+import HowItWorks from '@/components/HowItWorks'
+import { MobileCtaBar } from '@/components/MobileCtaBar'
 import Nav from '@/components/Nav'
 import { PageMotion } from '@/components/PageMotion'
-import { SectionPlaceholder } from '@/components/SectionPlaceholder'
+import Products from '@/components/Products'
+import Services from '@/components/Services'
+import Stack from '@/components/Stack'
+import Story from '@/components/Story'
+import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_URL, siteUrl } from '@/lib/constants'
 import { markdownAlternates } from '@/lib/page-metadata'
-
-const Technologies = dynamic(() => import('@/components/Technologies'), {
-  loading: () => <SectionPlaceholder minHeight='14rem' />,
-})
-
-const IntegrationFlow = dynamic(() => import('@/components/IntegrationFlow'), {
-  loading: () => <SectionPlaceholder minHeight='16rem' />,
-})
-
-const Process = dynamic(() => import('@/components/Process'), {
-  loading: () => <SectionPlaceholder minHeight='18rem' />,
-})
-
-const About = dynamic(() => import('@/components/About'), {
-  loading: () => <SectionPlaceholder minHeight='22rem' />,
-})
-
-const Services = dynamic(() => import('@/components/Services'), {
-  loading: () => <SectionPlaceholder minHeight='24rem' className='deferred-section--tall' />,
-})
-
-const ClientWork = dynamic(() => import('@/components/ClientWork'), {
-  loading: () => <SectionPlaceholder minHeight='28rem' />,
-})
-
-const Products = dynamic(() => import('@/components/Products'), {
-  loading: () => <SectionPlaceholder minHeight='20rem' />,
-})
-
-const Payments = dynamic(() => import('@/components/Payments'), {
-  loading: () => <SectionPlaceholder minHeight='14rem' />,
-})
-
-const Pricing = dynamic(() => import('@/components/Pricing'), {
-  loading: () => <SectionPlaceholder minHeight='24rem' />,
-})
-
-const FAQ = dynamic(() => import('@/components/FAQ'), {
-  loading: () => <SectionPlaceholder minHeight='20rem' />,
-})
-
-const Contact = dynamic(() => import('@/components/Contact'), {
-  loading: () => <SectionPlaceholder minHeight='20rem' />,
-})
-
-const Founders = dynamic(() => import('@/components/Founders'), {
-  loading: () => <SectionPlaceholder minHeight='18rem' />,
-})
-
-function DeferredSection({
-  fallback,
-  children,
-}: {
-  fallback: ReactNode
-  children: ReactNode
-}) {
-  return <Suspense fallback={fallback}>{children}</Suspense>
-}
+import { SERVICE_PAGES } from '@/lib/service-pages'
 
 // Self-canonical for the homepage only; child routes set their own.
 export const metadata: Metadata = {
   alternates: markdownAlternates('/'),
   other: {
     'ai-summary':
-      'Homepage of Orbitra Tech, a founder-led software studio in Beruwala, Sri Lanka, that builds websites, mobile apps, online stores, and business automation for a fixed price agreed before work starts. Lists its services, client work, own products, process, pricing approach, FAQ, founders, and contact details.',
+      'Homepage of Orbitra Tech, a founder-led software studio in Beruwala, Sri Lanka, that builds websites, mobile apps, online stores, and business automation for a fixed price agreed before work starts. Covers why the studio exists, its mission and vision, services, client work, own products, how projects and pricing work, the tools it builds on, the founders, FAQ, and contact details.',
   },
 }
 
+const webPageJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  '@id': `${SITE_URL}/#webpage`,
+  url: siteUrl('/'),
+  name: 'Website, App & Software Development in Sri Lanka | Orbitra Tech',
+  description: SITE_DESCRIPTION,
+  inLanguage: 'en',
+  isPartOf: { '@id': `${SITE_URL}/#website` },
+  about: { '@id': `${SITE_URL}/#organization` },
+  primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE_URL}${DEFAULT_OG_IMAGE.url}` },
+}
+
+const servicesJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Orbitra Tech services',
+  itemListElement: SERVICE_PAGES.map((page, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: page.name,
+    url: `${SITE_URL}/${page.slug}`,
+  })),
+}
+
+// Section order is mirrored by lib/md/renderers/home.ts.
 export default function Home() {
   return (
     <>
       <PageMotion />
       <Nav />
       <main id='content' tabIndex={-1} className='min-w-0 outline-none'>
+        {[webPageJsonLd, servicesJsonLd].map((schema) => (
+          <script
+            key={schema['@type']}
+            type='application/ld+json'
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+          />
+        ))}
         <Hero />
-        <DeferredSection fallback={<SectionPlaceholder minHeight='24rem' className='deferred-section--tall' />}>
-          <Services />
-        </DeferredSection>
-        <DeferredSection fallback={<SectionPlaceholder minHeight='28rem' />}>
-          <ClientWork />
-        </DeferredSection>
-        <DeferredSection fallback={<SectionPlaceholder minHeight='20rem' />}>
-          <Products />
-        </DeferredSection>
-        <DeferredSection fallback={<SectionPlaceholder minHeight='18rem' />}>
-          <Process />
-        </DeferredSection>
-        <DeferredSection fallback={<SectionPlaceholder minHeight='24rem' />}>
-          <Pricing />
-        </DeferredSection>
-        <DeferredSection fallback={<SectionPlaceholder minHeight='16rem' />}>
-          <IntegrationFlow />
-        </DeferredSection>
-        <DeferredSection fallback={<SectionPlaceholder minHeight='14rem' />}>
-          <Technologies />
-        </DeferredSection>
-        <DeferredSection fallback={<SectionPlaceholder minHeight='14rem' />}>
-          <Payments />
-        </DeferredSection>
-        <DeferredSection fallback={<SectionPlaceholder minHeight='20rem' />}>
-          <FAQ />
-        </DeferredSection>
-        <DeferredSection fallback={<SectionPlaceholder minHeight='22rem' />}>
-          <About />
-        </DeferredSection>
-        <DeferredSection fallback={<SectionPlaceholder minHeight='18rem' />}>
-          <Founders />
-        </DeferredSection>
+        <Story />
+        <Services />
+        <ClientWork />
+        <Products />
+        <HowItWorks />
+        <Stack />
+        <About />
+        <FAQ />
         <div id='contact' className='scroll-mt-28'>
-          <DeferredSection fallback={<SectionPlaceholder minHeight='20rem' />}>
-            <Contact />
-          </DeferredSection>
+          <Contact />
         </div>
       </main>
       <Footer />
+      <MobileCtaBar />
     </>
   )
 }

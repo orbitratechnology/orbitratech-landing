@@ -1,27 +1,12 @@
-import type { IconType } from 'react-icons';
-import {
-  FaDesktop,
-  FaGlobe,
-  FaMobileScreenButton,
-} from 'react-icons/fa6';
-import { SiGoogleplay } from 'react-icons/si';
-
-import type { ServiceVisualId } from '@/components/services/service-visuals';
-
-export type ServiceIcon = {
-  Icon: IconType;
-  color: string;
-  label: string;
-};
+import type { ServiceSceneId } from '@/components/illustrations/ServiceScenes';
 
 export type ServiceData = {
-  id: ServiceVisualId;
+  id: ServiceSceneId;
   name: string;
   /** Who the service is for, shown as the eyebrow above the name. */
   tagline: string;
   description: string;
   details: string[];
-  icon: ServiceIcon;
 };
 
 export const SERVICES: ServiceData[] = [
@@ -36,7 +21,6 @@ export const SERVICES: ServiceData[] = [
       'CMS or headless content when your team needs to edit copy',
       'Analytics and forms wired before launch, not after',
     ],
-    icon: { Icon: FaGlobe, color: 'var(--color-accent)', label: 'Website' },
   },
   {
     id: 'mobile',
@@ -49,7 +33,6 @@ export const SERVICES: ServiceData[] = [
       'Shared design system across platforms where it saves time',
       'Backend APIs and auth integrated with your existing stack',
     ],
-    icon: { Icon: FaMobileScreenButton, color: 'var(--color-accent-strong)', label: 'Mobile' },
   },
   {
     id: 'transform',
@@ -62,7 +45,6 @@ export const SERVICES: ServiceData[] = [
       'Phased rollouts so operations never stop',
       'Training and documentation your team can own',
     ],
-    icon: { Icon: FaDesktop, color: 'var(--color-ink-muted)', label: 'Desktop' },
   },
   {
     id: 'ecommerce',
@@ -75,6 +57,5 @@ export const SERVICES: ServiceData[] = [
       'Product catalogues, variants, and stock alerts',
       'Order flows tuned for mobile buyers',
     ],
-    icon: { Icon: SiGoogleplay, color: '#00A173', label: 'Play Store' },
   },
 ];

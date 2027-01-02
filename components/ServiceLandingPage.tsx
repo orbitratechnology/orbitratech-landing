@@ -1,15 +1,22 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, CircleAlert, MapPin } from 'lucide-react';
 import { CLIENT_PROJECT_BY_ID } from '@/lib/client-projects';
-import { SITE_URL } from '@/lib/constants';
+import { RESPONSE_TIME, SITE_URL, WHATSAPP_URL } from '@/lib/constants';
 import { LANDING_PRODUCTS, PRODUCT_STATUS_NOTES } from '@/lib/landing-data';
 import {
   INTERNATIONAL_FAQ,
+  SERVICE_AREA_NOTE,
   SERVICE_PAGES,
+  SERVICE_PAGE_BY_NAME,
   type ServicePageData,
 } from '@/lib/service-pages';
 import { ProjectCard } from '@/components/ClientWork';
+import { Timeline } from '@/components/HowItWorks';
+import { ServiceScene } from '@/components/illustrations/ServiceScenes';
+import { ScrollReveal } from '@/components/motion/ScrollReveal';
+import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
+import { SERVICES } from '@/lib/services-data';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 
@@ -27,6 +34,9 @@ export default function ServiceLandingPage({ page }: { page: ServicePageData }) 
   );
   const otherServices = SERVICE_PAGES.filter((other) => other.slug !== page.slug);
   const contactHref = `/?service=${page.slug.replace(/-sri-lanka$/, '')}#contact`;
+  // The homepage service that links here carries the matching illustration.
+  const sceneId = SERVICES.find((service) => SERVICE_PAGE_BY_NAME[service.name] === page)?.id;
+  const processSteps = page.process.map((step) => ({ title: step.title, body: step.description }));
 
   const serviceJsonLd = {
     '@context': 'https://schema.org',
@@ -59,7 +69,7 @@ export default function ServiceLandingPage({ page }: { page: ServicePageData }) 
   return (
     <>
       <Nav />
-      <main id='content' tabIndex={-1} className='min-w-0 pt-28 outline-none'>
+      <main id='content' tabIndex={-1} className='min-w-0 outline-none'>
         {[serviceJsonLd, breadcrumbJsonLd, faqJsonLd].map((schema) => (
           <script
             key={schema['@type']}
@@ -67,106 +77,112 @@ export default function ServiceLandingPage({ page }: { page: ServicePageData }) 
             dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
           />
         ))}
-        <section className='border-b border-[var(--color-rule)] bg-[var(--color-paper-2)] py-16 md:py-24'>
-          <div className='container mx-auto max-w-6xl px-6'>
-            <nav aria-label='Breadcrumb' className='mb-8 text-sm text-[var(--color-ink-muted)]'>
-              <ol className='flex flex-wrap items-center gap-2'>
-                <li><Link href='/' className='hover:text-[var(--color-accent)]'>Home</Link></li>
-                <li aria-hidden='true'>/</li>
-                <li aria-current='page'>{page.name}</li>
-              </ol>
-            </nav>
-            <p className='mb-3 text-sm font-semibold uppercase tracking-wide text-[var(--color-accent)]'>
-              Orbitra Tech · Beruwala, Sri Lanka · Remote worldwide
-            </p>
-            <h1 className='max-w-4xl font-[family-name:var(--font-display)] text-[length:var(--text-display)] font-bold leading-[1.08] tracking-tight text-[var(--color-ink)]'>
-              {page.title}
-            </h1>
-            <p className='mt-6 max-w-3xl text-[length:var(--text-xl)] leading-relaxed text-[var(--color-ink-muted)]'>
-              {page.summary}
-            </p>
-            <p className='mt-4 max-w-3xl leading-relaxed text-[var(--color-ink-muted)]'>
-              {page.intro}
-            </p>
-            <div className='mt-8 flex flex-col gap-3 sm:flex-row'>
-              <Link href={contactHref} className='btn-cta btn-cta-lg btn-brand group gap-2'>
-                Discuss your project
-                <ArrowRight className='h-4 w-4 transition-transform motion-safe:group-hover:translate-x-0.5' aria-hidden />
-              </Link>
-              <Link href='#pricing' className='btn-cta btn-cta-lg btn-outline'>
-                How pricing works
-              </Link>
+        <section className='hero-intro hero-stage border-b border-[var(--color-rule)] pt-28 pb-16 md:pt-36 md:pb-24'>
+          <div className='container mx-auto grid max-w-6xl items-center gap-10 px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14'>
+            <div className='min-w-0'>
+              <nav aria-label='Breadcrumb' className='hero-eyebrow mb-6 text-sm text-[var(--color-ink-muted)]'>
+                <ol className='flex flex-wrap items-center gap-2'>
+                  <li><Link href='/' className='hover:text-[var(--color-accent)]'>Home</Link></li>
+                  <li aria-hidden='true'>/</li>
+                  <li aria-current='page'>{page.name}</li>
+                </ol>
+              </nav>
+              <p className='hero-eyebrow mb-3 text-sm font-semibold uppercase tracking-wide text-[var(--color-accent)]'>
+                Orbitra Tech · Beruwala, Sri Lanka · Remote worldwide
+              </p>
+              <h1 className='hero-title font-[family-name:var(--font-display)] text-[length:var(--text-display-s)] font-bold leading-[1.1] tracking-tight text-[var(--color-ink)] md:text-[length:var(--text-display)] md:leading-[1.08]'>
+                {page.title}
+              </h1>
+              <p className='hero-lead mt-6 text-[length:var(--text-xl)] leading-relaxed text-[var(--color-ink-muted)]'>
+                {page.summary}
+              </p>
+              <p className='hero-lead mt-4 leading-relaxed text-[var(--color-ink-muted)]'>
+                {page.intro}
+              </p>
+              <div className='hero-cta mt-8 flex flex-col gap-3 sm:flex-row'>
+                <Link href={contactHref} className='btn-cta btn-cta-lg btn-brand group gap-2'>
+                  Discuss your project
+                  <ArrowRight className='h-4 w-4 transition-transform motion-safe:group-hover:translate-x-0.5' aria-hidden />
+                </Link>
+                <Link href='#pricing' className='btn-cta btn-cta-lg btn-outline'>
+                  How pricing works
+                </Link>
+              </div>
+              <p className='hero-trust mt-4 text-sm text-[var(--color-ink-subtle)]'>
+                No commitment needed. {RESPONSE_TIME}
+              </p>
             </div>
+            {sceneId ? (
+              <div className='hero-visual scene-host rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-3 shadow-[0_1px_2px_var(--color-shadow-soft),0_20px_50px_var(--color-shadow)]'>
+                <ServiceScene id={sceneId} />
+              </div>
+            ) : null}
           </div>
         </section>
 
         <section className='py-16 md:py-24'>
           <div className='container mx-auto grid max-w-6xl gap-10 px-6 lg:grid-cols-[0.8fr_1.2fr]'>
-            <div>
+            <ScrollReveal>
               <p className='section-eyebrow mb-3'>Who this is for</p>
               <h2 className={H2_CLASS}>{page.audience.buyers}</h2>
               <p className='mt-4 leading-relaxed text-[var(--color-ink-muted)]'>
                 If any of these sound familiar, this service is a good place to start.
               </p>
-            </div>
-            <ul className='grid gap-4 sm:grid-cols-2'>
-              {page.audience.problems.map((problem) => (
-                <li
-                  key={problem}
-                  className='flex gap-3 rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-5 leading-relaxed text-[var(--color-ink)]'>
-                  <Check className='mt-1 h-4 w-4 shrink-0 text-[var(--color-accent)]' aria-hidden />
-                  <span>{problem}</span>
-                </li>
-              ))}
-            </ul>
+            </ScrollReveal>
+            <ScrollReveal delay={0.08}>
+              <ul className='grid gap-4 sm:grid-cols-2'>
+                {page.audience.problems.map((problem) => (
+                  <li
+                    key={problem}
+                    className='flex gap-3 rounded-2xl border border-dashed border-[var(--il-tint-3)] bg-[var(--color-paper-2)] p-5 leading-relaxed text-[var(--color-ink)]'>
+                    <CircleAlert className='mt-1 size-[1.125rem] shrink-0 text-[var(--color-ink-subtle)]' aria-hidden />
+                    <span>{problem}</span>
+                  </li>
+                ))}
+              </ul>
+            </ScrollReveal>
           </div>
         </section>
 
-        <section className='border-t border-[var(--color-rule)] py-16 md:py-24'>
+        <section className='border-t border-[var(--color-rule)] bg-[var(--color-paper-2)] py-16 md:py-24'>
           <div className='container mx-auto max-w-6xl px-6'>
-            <div className='max-w-2xl'>
+            <ScrollReveal className='max-w-2xl'>
               <p className='section-eyebrow mb-3'>What the work can include</p>
               <h2 className={H2_CLASS}>A scope shaped around your business</h2>
-            </div>
-            <div className='mt-10 grid gap-5 md:grid-cols-3'>
-              {page.deliverables.map((item) => (
-                <article key={item.title} className='rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-6'>
-                  <Check className='mb-4 h-5 w-5 text-[var(--color-accent)]' aria-hidden />
+            </ScrollReveal>
+            <ScrollReveal staggerChildren className='mt-10 grid gap-5 md:grid-cols-3'>
+              {page.deliverables.map((item, index) => (
+                <article
+                  key={item.title}
+                  className='rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper)] p-6 transition-shadow duration-[var(--dur-base)] hover:shadow-[0_18px_44px_var(--color-shadow)]'>
+                  <span className='mb-4 flex size-10 items-center justify-center rounded-xl bg-[var(--color-accent)] font-[family-name:var(--font-display)] text-sm font-bold text-[var(--color-paper-2)]'>
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
                   <h3 className='font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--color-ink)]'>{item.title}</h3>
                   <p className='mt-3 leading-relaxed text-[var(--color-ink-muted)]'>{item.description}</p>
                 </article>
               ))}
-            </div>
+            </ScrollReveal>
           </div>
         </section>
 
-        <section className='border-y border-[var(--color-rule)] bg-[var(--color-paper-2)] py-16 md:py-24'>
+        <section className='border-t border-[var(--color-rule)] py-16 md:py-24'>
           <div className='container mx-auto grid max-w-6xl gap-10 px-6 lg:grid-cols-[0.8fr_1.2fr]'>
-            <div>
+            <ScrollReveal>
               <p className='section-eyebrow mb-3'>How we work</p>
               <h2 className={H2_CLASS}>From the real problem to a useful first release</h2>
               <p className='mt-4 leading-relaxed text-[var(--color-ink-muted)]'>
                 You work directly with Orbitra&rsquo;s founders, with a clear
                 scope and a fixed price agreed before work starts.
               </p>
-            </div>
-            <ol className='space-y-5'>
-              {page.process.map((step, index) => (
-                <li key={step.title} className='flex gap-4 rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper)] p-5'>
-                  <span className='flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent-muted)] text-sm font-bold text-[var(--color-accent-strong)]'>{index + 1}</span>
-                  <div>
-                    <h3 className='font-semibold text-[var(--color-ink)]'>{step.title}</h3>
-                    <p className='mt-1 leading-relaxed text-[var(--color-ink-muted)]'>{step.description}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+            </ScrollReveal>
+            <Timeline steps={processSteps} priceFixedStep={null} />
           </div>
         </section>
 
-        <section id='pricing' className='scroll-mt-28 py-16 md:py-24'>
+        <section id='pricing' className='scroll-mt-28 border-t border-[var(--color-rule)] bg-[var(--color-paper-2)] py-16 md:py-24'>
           <div className='container mx-auto grid max-w-6xl gap-10 px-6 lg:grid-cols-[0.8fr_1.2fr]'>
-            <div>
+            <ScrollReveal>
               <p className='section-eyebrow mb-3'>Pricing</p>
               <h2 className={H2_CLASS}>A fixed price for a written scope</h2>
               <p className='mt-4 leading-relaxed text-[var(--color-ink-muted)]'>
@@ -175,38 +191,42 @@ export default function ServiceLandingPage({ page }: { page: ServicePageData }) 
                 changes are agreed with you before they are made. A short
                 description is enough for an indicative range.
               </p>
-            </div>
-            <div className='rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-6 md:p-8'>
-              <h3 className='font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--color-ink)]'>
-                What affects the price
-              </h3>
-              <ul className='mt-5 grid gap-3 sm:grid-cols-2'>
-                {page.costFactors.map((factor) => (
-                  <li key={factor} className='flex gap-3 leading-relaxed text-[var(--color-ink-muted)]'>
-                    <span className='mt-2.5 size-1.5 shrink-0 rounded-full bg-[var(--color-accent)]' aria-hidden />
-                    <span>{factor}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            </ScrollReveal>
+            <ScrollReveal delay={0.08}>
+              <div className='rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper)] p-6 shadow-[0_1px_2px_var(--color-shadow-soft),0_16px_44px_var(--color-shadow)] md:p-8'>
+                <h3 className='font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--color-ink)]'>
+                  What affects the price
+                </h3>
+                <ul className='mt-5 grid gap-3 sm:grid-cols-2'>
+                  {page.costFactors.map((factor) => (
+                    <li key={factor} className='flex gap-3 leading-relaxed text-[var(--color-ink-muted)]'>
+                      <Check className='mt-1 size-4 shrink-0 text-[var(--color-accent)]' aria-hidden />
+                      <span>{factor}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </ScrollReveal>
           </div>
         </section>
 
         {page.evidence ? (
-          <section className='border-t border-[var(--color-rule)] bg-[var(--color-paper-2)] py-16 md:py-24'>
+          <section className='border-t border-[var(--color-rule)] py-16 md:py-24'>
             <div className='container mx-auto max-w-6xl px-6'>
-              <div className='max-w-2xl'>
+              <ScrollReveal className='max-w-2xl'>
                 <p className='section-eyebrow mb-3'>Proof of work</p>
                 <h2 className={H2_CLASS}>What we have built</h2>
                 <p className='mt-4 leading-relaxed text-[var(--color-ink-muted)]'>
                   {page.evidence.body}
                 </p>
-              </div>
+              </ScrollReveal>
               {evidenceProjects.length > 0 ? (
                 <div
                   className={`mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 ${evidenceProjects.length % 3 === 0 ? 'lg:grid-cols-3' : ''}`}>
                   {evidenceProjects.map((project) => (
-                    <ProjectCard key={project.id} project={project} />
+                    <ScrollReveal key={project.id} className='h-full'>
+                      <ProjectCard project={project} />
+                    </ScrollReveal>
                   ))}
                 </div>
               ) : null}
@@ -216,7 +236,7 @@ export default function ServiceLandingPage({ page }: { page: ServicePageData }) 
                     <Link
                       key={product.id}
                       href={product.href}
-                      className='group flex flex-col rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper)] p-6 transition-[border-color,box-shadow] duration-[var(--dur-base)] hover:border-[var(--color-accent)]/40 hover:shadow-[0_12px_32px_var(--color-shadow-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]'>
+                      className='group flex flex-col rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-6 transition-[border-color,box-shadow] duration-[var(--dur-base)] hover:border-[var(--color-accent)]/40 hover:shadow-[0_12px_32px_var(--color-shadow-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]'>
                       <div className='flex items-center gap-4'>
                         <div className='flex size-14 shrink-0 items-center justify-center rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-2'>
                           <Image src={product.imageUrl} alt='' width={56} height={56} className='size-full object-contain' />
@@ -243,7 +263,7 @@ export default function ServiceLandingPage({ page }: { page: ServicePageData }) 
           </section>
         ) : null}
 
-        <section className='border-t border-[var(--color-rule)] py-16 md:py-24'>
+        <section className='border-t border-[var(--color-rule)] bg-[var(--color-paper-2)] py-16 md:py-24'>
           <div className='container mx-auto max-w-4xl px-6'>
             <p className='section-eyebrow mb-3'>Common questions</p>
             <h2 className={H2_CLASS}>
@@ -257,19 +277,42 @@ export default function ServiceLandingPage({ page }: { page: ServicePageData }) 
                 </div>
               ))}
             </dl>
-            <div className='mt-12 rounded-2xl bg-[var(--color-accent-muted)] p-6 md:p-8'>
-              <h2 className='font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-ink)]'>Tell us what you are trying to fix</h2>
-              <p className='mt-3 max-w-2xl leading-relaxed text-[var(--color-ink-muted)]'>
-                Share the business problem and what you have tried so far. There
-                is no commitment, and you do not need a technical brief.
-              </p>
-              <Link href={contactHref} className='btn-cta btn-cta-lg btn-brand group mt-6 inline-flex gap-2'>
+          </div>
+        </section>
+
+        <section className='ink-band py-16 md:py-24'>
+          <div className='container mx-auto max-w-4xl px-6 text-center'>
+            <h2 className='font-[family-name:var(--font-display)] text-[length:var(--text-3xl)] font-bold tracking-tight text-[var(--color-on-ink)]'>
+              Tell us what you are trying to fix
+            </h2>
+            <p className='mx-auto mt-4 max-w-2xl text-[length:var(--text-lg)] leading-relaxed text-[var(--color-on-ink-muted)]'>
+              Share the business problem and what you have tried so far. There
+              is no commitment, and you do not need a technical brief.
+            </p>
+            <div className='mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row'>
+              <Link href={contactHref} className='btn-cta btn-cta-lg btn-cta-fluid btn-cta-fluid-sm btn-brand group gap-2'>
                 Discuss your project
                 <ArrowRight className='h-4 w-4 transition-transform motion-safe:group-hover:translate-x-0.5' aria-hidden />
               </Link>
+              <a
+                href={WHATSAPP_URL}
+                target='_blank'
+                rel='noopener noreferrer'
+                className='btn-cta btn-cta-lg btn-cta-fluid btn-cta-fluid-sm btn-inverse gap-2.5'>
+                <WhatsAppIcon className='h-5 w-5' aria-hidden />
+                Ask a quick question
+              </a>
             </div>
+            <p className='mx-auto mt-8 flex max-w-2xl items-start justify-center gap-2.5 text-left text-[length:var(--text-sm)] leading-relaxed text-[var(--color-on-ink-muted)] sm:text-center'>
+              <MapPin className='mt-0.5 size-4 shrink-0 text-[var(--color-accent-bright)]' aria-hidden />
+              <span>{SERVICE_AREA_NOTE}</span>
+            </p>
+          </div>
+        </section>
 
-            <nav aria-label='Other services' className='mt-12'>
+        <section className='py-12 md:py-16'>
+          <div className='container mx-auto max-w-4xl px-6'>
+            <nav aria-label='Other services'>
               <p className='section-eyebrow mb-4'>Other services</p>
               <ul className='grid gap-3 sm:grid-cols-3'>
                 {otherServices.map((other) => (

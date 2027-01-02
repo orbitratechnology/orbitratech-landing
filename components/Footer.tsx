@@ -7,6 +7,7 @@ import {
   NAV_LINKS,
   PHONE_DISPLAY,
   PHONE_E164,
+  SOCIAL_PROFILES,
   WHATSAPP_URL,
 } from '@/lib/constants';
 import { LANDING_PRODUCTS } from '@/lib/landing-data';
@@ -24,7 +25,7 @@ export default async function Footer() {
         <div className='flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between'>
           <div className='max-w-sm min-w-0'>
             <Image
-              src='/orbitra_logo.png'
+              src='/brand/orbitra-mark.webp'
               alt='Orbitra Tech'
               width={56}
               height={56}
@@ -39,22 +40,22 @@ export default async function Footer() {
             <div className='mt-6 flex gap-3'>
               {[
                 {
-                  href: 'https://www.facebook.com/profile.php?id=61586622600161',
+                  href: SOCIAL_PROFILES.facebook,
                   icon: FaFacebook,
                   label: 'Facebook',
                 },
                 {
-                  href: 'https://www.instagram.com/orbitratech',
+                  href: SOCIAL_PROFILES.instagram,
                   icon: FaInstagram,
                   label: 'Instagram',
                 },
                 {
-                  href: 'https://www.linkedin.com/company/orbitra-tech/',
+                  href: SOCIAL_PROFILES.linkedin,
                   icon: FaLinkedin,
                   label: 'LinkedIn',
                 },
                 {
-                  href: 'https://github.com/orbitratechnology',
+                  href: SOCIAL_PROFILES.github,
                   icon: FaGithub,
                   label: 'GitHub',
                 },
@@ -131,7 +132,7 @@ export default async function Footer() {
                 </li>
               </ul>
             </div>
-            <div className='min-w-0'>
+            <div className='col-span-2 min-w-0 sm:col-span-1'>
             <p className='mb-3 text-xs font-bold uppercase tracking-[0.1em] text-[var(--color-ink-subtle)]'>
               Contact
             </p>
@@ -146,7 +147,7 @@ export default async function Footer() {
                 <Mail className='h-4 w-4 shrink-0' aria-hidden />
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className='hover:text-[var(--color-ink)]'>
+                  className='min-w-0 break-all hover:text-[var(--color-ink)]'>
                   {CONTACT_EMAIL}
                 </a>
               </li>

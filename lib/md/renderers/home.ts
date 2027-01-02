@@ -10,26 +10,37 @@ import {
 } from '@/lib/constants';
 import {
   ABOUT_FACTS,
-  ABOUT_PRINCIPLES,
   FOUNDERS,
+  HERO,
   HERO_TRUST_POINTS,
   HOME_FAQS,
+  HOW_IT_WORKS_STEPS,
+  MISSION,
   PRICING_COST_FACTORS,
-  PRICING_QUOTE_STEPS,
-  PROCESS_STEPS,
+  PRICING_FACTORS_INTRO,
+  SECTION_COPY,
+  STACK_INPUTS,
+  STACK_OUTPUTS,
+  STACK_PAYMENTS_NOTE,
+  STACK_TOOLS_NOTE,
+  STORY,
+  STORY_VIDEO,
+  VISION,
 } from '@/lib/home-content';
 import { LANDING_PRODUCTS, PRODUCT_STATUS_NOTES } from '@/lib/landing-data';
 import { SERVICE_PAGE_BY_NAME, SERVICE_PAGES } from '@/lib/service-pages';
 import { SERVICES } from '@/lib/services-data';
 import { faq, link, list, markdownDocument, orderedList, section } from '../format';
 
-export const HOME_TITLE = 'Orbitra Tech: Website & app development in Sri Lanka';
+export const HOME_TITLE = 'Orbitra Tech: Website, app & software development in Sri Lanka';
 
-export const HOME_SUMMARY =
-  'Orbitra Tech designs and builds websites, mobile apps, online stores, and business automation for growing companies in Sri Lanka and worldwide. We scope the smallest build that fixes your problem, at a price agreed before we start.';
+export const HOME_SUMMARY = `Orbitra Tech ${HERO.lead}`;
 
-// Mirrors app/page.tsx in section order. The integration diagram is visual
-// only and has no markdown equivalent.
+const heading = (copy: { eyebrow: string; title: string }) => `${copy.eyebrow}: ${copy.title}`;
+const titled = (items: readonly { title: string; body: string }[]) =>
+  items.map((item) => `**${item.title}**: ${item.body}`);
+
+// Mirrors app/page.tsx in section order.
 export function renderHome() {
   return markdownDocument({
     title: HOME_TITLE,
@@ -37,10 +48,22 @@ export function renderHome() {
     path: '/',
     lastModified: CONTENT_UPDATED,
     sections: [
-      `**Software that wins customers and saves your team hours.**\n\n${list(HERO_TRUST_POINTS)}\n\nNo commitment needed. ${RESPONSE_TIME}`,
+      `**${HERO.headline.join(' ')}**\n\n${list(HERO_TRUST_POINTS)}\n\nNo commitment needed. ${RESPONSE_TIME}`,
       section(
-        'Services: what we build for growing businesses',
-        'Four services, each priced for the outcome rather than the hours. Find the problem closest to yours.',
+        heading(STORY),
+        STORY.intro,
+        `### ${STORY.beforeLabel}\n\n${list(titled(STORY.before))}`,
+        `### ${STORY.afterLabel}\n\n${list(titled(STORY.after))}`,
+        `### Our mission\n\n${MISSION}`,
+        `### Our vision\n\n${VISION}`,
+        `### Video: ${STORY_VIDEO.name}\n\n${STORY_VIDEO.description}\n\n${list([
+          `Video (MP4): ${link(STORY_VIDEO.mp4, STORY_VIDEO.mp4)}`,
+          ...STORY_VIDEO.captions.map((caption) => `Caption: ${caption}`),
+        ])}`,
+      ),
+      section(
+        heading(SECTION_COPY.services),
+        SECTION_COPY.services.lead,
         SERVICES.map((service) => {
           const page = SERVICE_PAGE_BY_NAME[service.name];
           return [
@@ -54,8 +77,8 @@ export function renderHome() {
         }).join('\n\n'),
       ),
       section(
-        'Client work: projects we have built for clients',
-        'Digital platforms and web applications across events, healthcare, jewellery, gemstones, hospitality, and travel, for clients in Sri Lanka, Australia, and the UK.',
+        heading(SECTION_COPY.work),
+        SECTION_COPY.work.lead,
         CLIENT_PROJECTS.map((project) =>
           [
             `### ${project.name}`,
@@ -73,8 +96,8 @@ export function renderHome() {
         ).join('\n\n'),
       ),
       section(
-        'Our products: products we are building ourselves',
-        'Alongside client work, we design and build our own products. They show how we take software from idea to release, and each is labelled with where it honestly stands today.',
+        heading(SECTION_COPY.products),
+        SECTION_COPY.products.lead,
         LANDING_PRODUCTS.map((product) =>
           [
             `### ${link(product.title, product.href)} (${product.status})`,
@@ -88,48 +111,34 @@ export function renderHome() {
         ).join('\n\n'),
       ),
       section(
-        'How we work with you',
-        'A straightforward path from first message to production - built for owners who need results, not jargon.',
-        orderedList(PROCESS_STEPS.map((step) => `**${step.title}**: ${step.body}`)),
+        heading(SECTION_COPY.pricing),
+        SECTION_COPY.pricing.lead,
+        orderedList(titled(HOW_IT_WORKS_STEPS)),
+        `### What affects the price\n\n${PRICING_FACTORS_INTRO}\n\n${list(PRICING_COST_FACTORS)}`,
       ),
       section(
-        'Pricing: a fixed price for a clear scope',
-        'We do not bill by the hour. Every project is quoted as a fixed price for a written scope, so you know the total before you commit.',
-        orderedList(PRICING_QUOTE_STEPS.map((step) => `**${step.title}**: ${step.body}`)),
-        `### What affects the price\n\nTwo projects of the same type can cost very different amounts. These are the factors that move a quote up or down.\n\n${list(PRICING_COST_FACTORS)}`,
+        heading(SECTION_COPY.stack),
+        SECTION_COPY.stack.lead,
+        `### Who uses it\n\n${list(titled(STACK_INPUTS))}`,
+        `### What it connects to\n\n${list(titled(STACK_OUTPUTS))}`,
+        `### Tools we build with\n\n${STACK_TOOLS_NOTE}\n\n${list(TECHNOLOGY_LOGOS.map((logo) => logo.name))}`,
+        `### Payments we integrate\n\n${STACK_PAYMENTS_NOTE}\n\n${list(
+          PAYMENT_LOGOS.map((logo) => (logo.caption ? `${logo.name} (${logo.caption})` : logo.name)),
+        )}`,
       ),
       section(
-        'How it connects: one platform, every system wired in',
-        'We build your website or app as the hub - then connect payments, data, and notifications so your business runs on software, not spreadsheets.',
-      ),
-      section(
-        'Tools we build with',
-        'The databases, cloud services, AI APIs, and commerce platforms we build on. These are the tools we use, not client logos.',
-        list(TECHNOLOGY_LOGOS.map((logo) => logo.name)),
-      ),
-      section(
-        'Payments: checkout your customers already trust',
-        'We integrate card networks, wallets, and local gateways so Sri Lankan SMEs can get paid without friction.',
-        list(PAYMENT_LOGOS.map((logo) => (logo.caption ? `${logo.name} (${logo.caption})` : logo.name))),
-      ),
-      section('What people ask before hiring us', faq(HOME_FAQS)),
-      section(
-        'About: built in Beruwala for businesses that need practical tech',
-        'Orbitra Tech (Pvt) Ltd is a software studio in Beruwala, Sri Lanka. We help growing businesses replace spreadsheets, WhatsApp back-and-forth, and outdated websites with tools that actually run the business. We also build our own products, so we live with the same engineering decisions we recommend.',
-        list(ABOUT_FACTS.map((fact) => `**${fact.title}**: ${fact.body}`)),
-        `### Why teams work with us\n\nYou get one accountable team from first call to launch - clear scope, honest timelines, and software your staff can use without a manual.\n\n${list(ABOUT_PRINCIPLES)}`,
-      ),
-      section(
-        'Who you will work with',
-        'Orbitra is founder-led. The two people below scope, build, and stand behind your project, and they are the people you talk to.',
+        heading(SECTION_COPY.about),
+        SECTION_COPY.about.lead,
         FOUNDERS.map(
           (founder) =>
             `### ${founder.fullName}, ${founder.role}\n\n${founder.bio}\n\nOn your project: ${founder.onYourProject}`,
         ).join('\n\n'),
+        `### How we work\n\n${list(titled(ABOUT_FACTS))}`,
       ),
+      section(SECTION_COPY.faq.title, faq(HOME_FAQS)),
       section(
-        'Contact: tell us what you are trying to fix',
-        'A short message is enough to start, and there is no commitment. You do not need to know yet whether you need a website, an app, or custom software.',
+        heading(SECTION_COPY.contact),
+        SECTION_COPY.contact.lead,
         list([
           `Project enquiry form: ${link('orbitratech.net/#contact', '/#contact')}`,
           `Email: ${link(CONTACT_EMAIL, `mailto:${CONTACT_EMAIL}`)}`,

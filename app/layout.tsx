@@ -10,11 +10,13 @@ import {
   PHONE_E164,
   SITE_DESCRIPTION,
   SITE_NAME,
+  SITE_SLOGAN,
   SITE_URL,
   SOCIAL_LINKS,
   WHATSAPP_PHONE,
   siteUrl,
 } from '@/lib/constants';
+import { FOUNDERS } from '@/lib/home-content';
 import { SERVICE_PAGES } from '@/lib/service-pages';
 import { cn } from "@/lib/utils";
 
@@ -41,11 +43,12 @@ export const viewport: Viewport = {
 };
 
 const DESCRIPTION = SITE_DESCRIPTION;
+const HOME_TITLE = 'Website, App & Software Development in Sri Lanka | Orbitra Tech';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Website & App Development in Sri Lanka | Orbitra Tech',
+    default: HOME_TITLE,
     template: '%s | Orbitra Tech',
   },
   description: DESCRIPTION,
@@ -59,13 +62,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: 'Orbitra Tech',
-    title: 'Website & App Development in Sri Lanka | Orbitra Tech',
+    title: HOME_TITLE,
     description: DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Website & App Development in Sri Lanka | Orbitra Tech',
+    title: HOME_TITLE,
     description: DESCRIPTION,
     images: [DEFAULT_OG_IMAGE.url],
   },
@@ -96,7 +99,10 @@ const organizationJsonLd = {
   '@type': 'ProfessionalService',
   '@id': ORG_ID,
   name: SITE_NAME,
+  // Names people search for Orbitra by.
+  alternateName: ['Orbitra', 'Orbitra Technology', 'OrbitraTech'],
   legalName: LEGAL_NAME,
+  slogan: SITE_SLOGAN,
   identifier: {
     '@type': 'PropertyValue',
     propertyID: 'Sri Lanka company registration number',
@@ -109,6 +115,13 @@ const organizationJsonLd = {
   email: CONTACT_EMAIL,
   telephone: PHONE_E164,
   address: POSTAL_ADDRESS,
+  // The hours Orbitra answers enquiries (RESPONSE_TIME in lib/constants.ts).
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    opens: '09:00',
+    closes: '20:00',
+  },
   areaServed: [
     { '@type': 'Country', name: 'Sri Lanka' },
     'Worldwide (remote)',
@@ -153,6 +166,8 @@ const organizationJsonLd = {
       '@type': 'Person',
       name: 'Bilal Ibn Suhair',
       jobTitle: 'Co-Founder & CEO',
+      image: `${SITE_URL}${FOUNDERS[0].image}`,
+      worksFor: { '@id': ORG_ID },
       sameAs: [
         'https://www.linkedin.com/in/mohamed-suhair-bilal-ahamed-bb5766344/',
       ],
@@ -161,6 +176,8 @@ const organizationJsonLd = {
       '@type': 'Person',
       name: 'Adhham Safwan',
       jobTitle: 'Co-Founder & CTO',
+      image: `${SITE_URL}${FOUNDERS[1].image}`,
+      worksFor: { '@id': ORG_ID },
       url: 'https://adhham.dev',
       sameAs: ['https://www.linkedin.com/in/adhham', 'https://x.com/AdhhamDev'],
     },
@@ -173,7 +190,9 @@ const websiteJsonLd = {
   '@id': `${SITE_URL}/#website`,
   url: siteUrl('/'),
   name: SITE_NAME,
+  alternateName: 'Orbitra',
   description: DESCRIPTION,
+  inLanguage: 'en',
   publisher: { '@id': ORG_ID },
 };
 

@@ -30,6 +30,23 @@
   --color-shadow-whatsapp: oklch(45% 0.15 155 / 0.24);
   --color-shadow-whatsapp-soft: oklch(45% 0.15 155 / 0.14);
 
+  /* Ink band: the one dark section (the story). Text on it uses the on-ink
+   * colours; --color-accent-bright keeps >=4.5:1 against the band. */
+  --color-ink-band: oklch(21% 0.05 262);
+  --color-ink-band-2: oklch(26% 0.06 260);
+  --color-on-ink: oklch(97% 0.008 240);
+  --color-on-ink-muted: oklch(84% 0.025 245);
+  --color-rule-ink: oklch(100% 0 0 / 0.14);
+  --color-accent-bright: oklch(76% 0.13 235);
+  --color-warning: oklch(72% 0.14 75);
+
+  /* Illustration palette (components/illustrations). */
+  --il-line: oklch(84% 0.03 245);
+  --il-paper: oklch(100% 0 0);
+  --il-tint: oklch(95.5% 0.022 240);
+  --il-tint-2: oklch(89% 0.045 240);
+  --il-tint-3: oklch(80% 0.08 240);
+
   --shadow-cta-active: 0 1px 1px var(--color-shadow-soft);
   --shadow-cta-highlight: inset 0 1px 0 oklch(100% 0 0 / 0.16);
   --shadow-cta-primary-rest: var(--shadow-cta-highlight), 0 1px 2px var(--color-shadow-whatsapp-soft),

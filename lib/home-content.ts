@@ -7,33 +7,140 @@ export const HERO_TRUST_POINTS = [
   'Client work in Sri Lanka, Australia, and the UK',
 ] as const;
 
-export const PROCESS_STEPS = [
-  {
-    title: 'Discovery call',
-    body: 'Tell us your goals on WhatsApp, email, or a call. We scope what you need and send a fixed price.',
+// Eyebrow, heading, and lead for each homepage section, in page order.
+export const SECTION_COPY = {
+  services: {
+    eyebrow: 'Services',
+    title: 'What we build for growing businesses',
+    lead: 'Four services, each priced for the outcome rather than the hours. Find the problem closest to yours.',
   },
-  {
-    title: 'Design & build',
-    body: 'We prototype, iterate, and ship with clear milestones - no surprise invoices.',
+  work: {
+    eyebrow: 'Client work',
+    title: 'Projects we have built for clients',
+    lead: 'Digital platforms and web applications across events, healthcare, travel, jewellery, gemstones, and agriculture, for clients in Sri Lanka, Australia, and the UK.',
   },
-  {
-    title: 'Launch & support',
-    body: 'Go live with training and handover. Stay on for updates as your business grows.',
+  products: {
+    eyebrow: 'Our products',
+    title: 'Products we are building ourselves',
+    lead: 'Alongside client work, we design and build our own products. They show how we take software from idea to release, and each is labelled with where it honestly stands today.',
   },
+  pricing: {
+    eyebrow: 'How it works and pricing',
+    title: 'A fixed price, agreed before we start',
+    lead: 'We do not bill by the hour. Every project is quoted as a fixed price for a written scope, so you know the total before you commit.',
+  },
+  stack: {
+    eyebrow: 'What we connect and build on',
+    title: 'One product, connected to everything your business runs on',
+    lead: 'We build your website or app as the hub, then connect payments, data, and notifications so your business runs on software, not spreadsheets.',
+  },
+  about: {
+    eyebrow: 'About',
+    title: 'Built in Beruwala by the two people you will work with',
+    lead: 'Orbitra Tech (Pvt) Ltd is a founder-led software studio in Beruwala, Sri Lanka. Bilal and Adhham scope, build, and stand behind your project, and they are the people you talk to. We also build our own products, so we live with the same engineering decisions we recommend.',
+  },
+  faq: {
+    eyebrow: 'Questions',
+    title: 'What people ask before hiring us',
+  },
+  contact: {
+    eyebrow: 'Contact',
+    title: 'Tell us what you are trying to fix',
+    lead: 'A short message is enough to start, and there is no commitment. You do not need to know yet whether you need a website, an app, or custom software.',
+  },
+} as const;
+
+// The integration diagram: who uses the product, and what it connects to.
+export const STACK_INPUTS = [
+  { title: 'Customers', body: 'Web and mobile buyers' },
+  { title: 'Your team', body: 'Staff and admin users' },
+  { title: 'Operations', body: 'Orders, stock, and fulfilment' },
 ] as const;
 
-export const PRICING_QUOTE_STEPS = [
+export const STACK_OUTPUTS = [
+  { title: 'Payments', body: 'Cards, wallets, and local gateways' },
+  { title: 'Database', body: 'Secure customer and order data' },
+  { title: 'Alerts', body: 'Email and order notifications' },
+] as const;
+
+export const STACK_TOOLS_NOTE =
+  'The databases, cloud services, AI APIs, and commerce platforms we build on. These are the tools we use, not client logos.';
+
+export const STACK_PAYMENTS_NOTE =
+  'Card networks, wallets, and local gateways we integrate, so Sri Lankan businesses can get paid without friction.';
+
+export const PRICING_FACTORS_INTRO =
+  'Two projects of the same type can cost very different amounts. These are the factors that move a quote up or down.';
+
+// Hero copy. The H1 is the eyebrow plus the two headline lines.
+export const HERO = {
+  eyebrow: 'Website & app development in Sri Lanka',
+  headline: ['Your business at the centre.', 'Software built around it.'],
+  lead: 'designs and builds websites, mobile apps, online stores, and business automation for growing companies in Sri Lanka and worldwide. We scope the smallest build that fixes your problem, at a price agreed before we start.',
+} as const;
+
+// The story band: why Orbitra exists, told as before and after.
+export const STORY = {
+  eyebrow: 'Why Orbitra exists',
+  title: 'From WhatsApp chaos to one system that runs the business',
+  intro:
+    'Many growing businesses run on the same patchwork: orders in WhatsApp, stock in a spreadsheet, and a website nobody has updated in years. It works until the business grows. We replace the patchwork with software built around how you actually work.',
+  beforeLabel: 'Before',
+  afterLabel: 'With Orbitra',
+  before: [
+    { title: 'Orders in WhatsApp', body: 'Scattered across chats and easy to miss.' },
+    { title: 'Stock in a spreadsheet', body: 'Many copies, and nobody sure which is right.' },
+    { title: 'A website nobody updates', body: 'Looks dated and brings in few enquiries.' },
+  ],
+  after: [
+    { title: 'One place for orders', body: 'Every order recorded, tracked, and paid.' },
+    { title: 'Live stock and records', body: 'Your team sees the same numbers on any device.' },
+    { title: 'A site that brings enquiries', body: 'Fast, clear on a phone, and easy to keep current.' },
+  ],
+} as const;
+
+export const MISSION =
+  'Make high-end web and mobile accessible to every Sri Lankan entrepreneur ready to digitize.';
+
+export const VISION =
+  'A Sri Lanka where every growing business runs on software built around the way it actually works.';
+
+// The short film in the story band (public/video, built by scripts/render-story-video.mjs).
+export const STORY_VIDEO = {
+  name: 'How Orbitra Tech turns WhatsApp chaos into one system',
+  description:
+    'A 24-second silent film with captions: orders in WhatsApp, stock in a spreadsheet, and an outdated website become one system with a website, mobile app, online store, and automation, built by Orbitra Tech for a fixed price agreed in writing, with a review at every milestone and launch, training, and support.',
+  captions: [
+    'Orders in WhatsApp. Stock in a spreadsheet. A website nobody updates.',
+    'Orbitra Tech puts your business at the centre.',
+    'A website, a mobile app, an online store, and automation, built around how you work.',
+    'Fixed price, agreed in writing. Built by the founders.',
+  ],
+  poster: '/video/orbitra-story-poster.webp',
+  mp4: '/video/orbitra-story.mp4',
+  width: 1280,
+  height: 720,
+  durationSeconds: 24,
+  uploadDate: '2027-01-02',
+} as const;
+
+// One path from first message to launch. The price is fixed at step 2.
+export const HOW_IT_WORKS_STEPS = [
   {
     title: 'Free first conversation',
-    body: 'Tell us the problem and what you have tried so far. No brief or preparation needed.',
+    body: 'Tell us the problem on WhatsApp, email, or a call, and what you have tried so far. No brief or preparation needed.',
   },
   {
     title: 'Written scope and fixed price',
-    body: 'What is included, what is not, the milestones, and the total — in writing, before any work starts.',
+    body: 'What is included, what is not, the milestones, and the total, in writing, before any work starts.',
   },
   {
-    title: 'Build to the agreed scope',
-    body: 'You review the work at each milestone. If something needs to change, we agree the change and its cost with you first.',
+    title: 'Design and build in milestones',
+    body: 'We prototype, build, and show you the work at each milestone. If something needs to change, we agree the change and its cost with you first.',
+  },
+  {
+    title: 'Launch, training, and support',
+    body: 'Go live with training and handover. Stay on for updates as your business grows.',
   },
 ] as const;
 
@@ -107,12 +214,6 @@ export const ABOUT_FACTS = [
   },
 ] as const;
 
-export const ABOUT_PRINCIPLES = [
-  'Fixed, transparent pricing agreed before work starts',
-  'Software your staff can use without a manual',
-  'Local context with production-grade engineering',
-] as const;
-
 export const FOUNDERS = [
   {
     name: 'Bilal',
@@ -121,7 +222,7 @@ export const FOUNDERS = [
     bio: 'Leads client strategy, commercial development, and delivery - building Orbitra from zero into a full-service digital engineering firm.',
     onYourProject:
       'Your main point of contact: scoping, quotes, timelines, and keeping delivery on track.',
-    image: '/bilal.png',
+    image: '/founders/bilal.webp',
   },
   {
     name: 'Adhham',
@@ -130,7 +231,7 @@ export const FOUNDERS = [
     bio: 'Architects native mobile and modern web systems - every build meets the bar we would ship for our own products.',
     onYourProject:
       'Owns the technical decisions: architecture, code quality, and how your web and mobile apps are built and released.',
-    image: '/adhham.png',
+    image: '/founders/adhham.webp',
     website: 'https://adhham.dev',
   },
 ] as const;

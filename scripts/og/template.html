@@ -1,0 +1,117 @@
+<!doctype html>
+<!--
+  1200x630 social card. scripts/render-og.mjs opens it with:
+    ?eyebrow=...&title=...&accent=...&sub=...&active=website|mobile|store|automation
+  `accent` is the part of the headline shown in brand blue.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Poppins:wght@600;700&display=block"
+      rel="stylesheet" />
+    <style>
+      :root {
+        --paper: oklch(99.2% 0.006 240);
+        --tint: oklch(96% 0.025 235);
+        --ink: oklch(24% 0.04 260);
+        --ink-muted: oklch(35% 0.02 260);
+        --accent: oklch(52% 0.16 240);
+        --rule: oklch(91% 0.012 240);
+        --tint-3: oklch(80% 0.08 240);
+      }
+      * { box-sizing: border-box; margin: 0; }
+      body {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        font-family: 'Inter', sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(ellipse 55% 75% at 84% 50%, var(--tint), transparent 70%),
+          var(--paper);
+      }
+      .brand {
+        position: absolute; left: 72px; top: 60px;
+        display: flex; align-items: center; gap: 16px;
+        font: 700 30px 'Poppins', sans-serif;
+      }
+      .brand img { width: 56px; height: 56px; }
+      .copy { position: absolute; left: 72px; top: 168px; width: 640px; }
+      .eyebrow {
+        font: 600 19px 'Poppins', sans-serif; letter-spacing: 0.08em;
+        text-transform: uppercase; color: var(--accent);
+      }
+      h1 {
+        margin-top: 16px;
+        font: 700 66px/1.08 'Poppins', sans-serif; letter-spacing: -0.025em;
+      }
+      h1 span { color: var(--accent); }
+      .sub { margin-top: 24px; font: 500 27px/1.4 'Inter', sans-serif; color: var(--ink-muted); }
+      .foot {
+        position: absolute; left: 72px; bottom: 56px;
+        font: 600 22px 'Inter', sans-serif; color: var(--ink-muted);
+      }
+      .orbit { position: absolute; right: 56px; top: 95px; width: 440px; height: 440px; }
+      .orbit svg { position: absolute; inset: 0; }
+      .core {
+        position: absolute; left: 150px; top: 150px; width: 140px; height: 140px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+        border-radius: 50%; background: white; border: 1px solid var(--rule);
+        box-shadow: 0 0 0 10px oklch(100% 0 0 / 0.6), 0 20px 50px oklch(45% 0.17 240 / 0.22);
+        font: 700 16px 'Poppins', sans-serif;
+      }
+      .core svg { position: static; width: 44px; height: 44px; color: var(--accent); }
+      .chip {
+        position: absolute; translate: -50% -50%;
+        padding: 12px 22px; border-radius: 999px; white-space: nowrap;
+        background: white; border: 1px solid var(--rule);
+        box-shadow: 0 10px 28px oklch(24% 0.04 260 / 0.1);
+        font: 600 20px 'Poppins', sans-serif;
+      }
+      .chip.active { background: var(--accent); border-color: var(--accent); color: white; }
+    </style>
+  </head>
+  <body>
+    <div class="brand"><img src="../../public/brand/orbitra-mark.webp" alt="" />Orbitra Tech</div>
+    <div class="copy">
+      <p class="eyebrow" id="eyebrow"></p>
+      <h1 id="title"></h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <p class="foot">orbitratech.net</p>
+    <div class="orbit">
+      <svg viewBox="0 0 440 440">
+        <circle cx="220" cy="220" r="186" fill="none" stroke="var(--tint-3)" stroke-width="2" stroke-dasharray="3 10" stroke-linecap="round" />
+        <circle cx="220" cy="220" r="112" fill="none" stroke="var(--rule)" stroke-width="2" />
+        <circle cx="300" cy="142" r="9" fill="var(--accent)" />
+      </svg>
+      <div class="chip" data-id="website" style="left: 352px; top: 88px">Website</div>
+      <div class="chip" data-id="mobile" style="left: 352px; top: 352px">Mobile app</div>
+      <div class="chip" data-id="store" style="left: 88px; top: 352px">Online store</div>
+      <div class="chip" data-id="automation" style="left: 88px; top: 88px">Automation</div>
+      <div class="core">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></svg>
+        Your business
+      </div>
+    </div>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const text = (id, value) => (document.getElementById(id).textContent = value ?? '');
+      text('eyebrow', params.get('eyebrow'));
+      text('sub', params.get('sub'));
+      const title = document.getElementById('title');
+      title.append(params.get('title') ?? '');
+      if (params.get('accent')) {
+        const accent = document.createElement('span');
+        accent.textContent = ` ${params.get('accent')}`;
+        title.append(accent);
+      }
+      const active = params.get('active');
+      for (const chip of document.querySelectorAll('.chip')) {
+        chip.classList.toggle('active', chip.dataset.id === active);
+      }
+    </script>
+  </body>
+</html>

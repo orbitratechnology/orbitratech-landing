@@ -54,7 +54,7 @@ export default function Nav() {
         aria-label='Primary'>
         <Link href='/' className='flex shrink-0 items-center gap-2.5'>
           <Image
-            src='/orbitra_logo.png'
+            src='/brand/orbitra-mark.webp'
             alt=''
             width={40}
             height={40}

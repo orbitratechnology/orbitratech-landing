@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react';
-import { HOME_FAQS } from '@/lib/home-content';
+import { HOME_FAQS, SECTION_COPY } from '@/lib/home-content';
 import { ScrollReveal } from './motion/ScrollReveal';
+import { SectionHeader } from './SectionHeader';
 
 const FAQS = HOME_FAQS;
 
@@ -25,14 +26,7 @@ export default function FAQ() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       <div className='container mx-auto max-w-4xl px-6'>
-        <ScrollReveal className='mx-auto mb-10 max-w-2xl text-center'>
-          <p className='section-eyebrow mb-3'>Questions</p>
-          <h2
-            id='faq-heading'
-            className='font-[family-name:var(--font-display)] text-[length:var(--text-3xl)] font-bold tracking-tight text-[var(--color-ink)] md:text-[length:var(--text-display-s)]'>
-            What people ask before hiring us
-          </h2>
-        </ScrollReveal>
+        <SectionHeader {...SECTION_COPY.faq} id='faq-heading' className='mb-10 md:mb-10' />
 
         <ScrollReveal>
           <div className='divide-y divide-[var(--color-rule)] border-y border-[var(--color-rule)]'>

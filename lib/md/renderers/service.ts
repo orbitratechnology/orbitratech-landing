@@ -1,7 +1,12 @@
 import { CLIENT_PROJECT_BY_ID } from '@/lib/client-projects';
 import { CONTENT_UPDATED } from '@/lib/constants';
 import { LANDING_PRODUCTS, PRODUCT_STATUS_NOTES } from '@/lib/landing-data';
-import { INTERNATIONAL_FAQ, SERVICE_PAGES, type ServicePageData } from '@/lib/service-pages';
+import {
+  INTERNATIONAL_FAQ,
+  SERVICE_AREA_NOTE,
+  SERVICE_PAGES,
+  type ServicePageData,
+} from '@/lib/service-pages';
 import { faq, link, list, markdownDocument, orderedList, section } from '../format';
 
 // Mirrors components/ServiceLandingPage.tsx section by section.
@@ -66,6 +71,7 @@ export function renderServicePage(page: ServicePageData) {
       section(
         'Tell us what you are trying to fix',
         'Share the business problem and what you have tried so far. There is no commitment, and you do not need a technical brief.',
+        SERVICE_AREA_NOTE,
         link('Discuss your project', contactHref),
       ),
     ],

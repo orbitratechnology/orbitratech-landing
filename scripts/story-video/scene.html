@@ -1,0 +1,585 @@
+<!doctype html>
+<!--
+  The story film, as one 1280x720 page. Every animation is a Web Animations
+  timeline of exactly DURATION seconds, so scripts/render-story-video.mjs can
+  seek to any frame and screenshot it. Open it in a browser to preview (it
+  plays on a loop), or add ?t=12.5 to freeze at a time.
+
+  Copy must match STORY_VIDEO.captions in lib/home-content.ts.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Orbitra Tech story film</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Poppins:wght@600;700&display=block"
+      rel="stylesheet" />
+    <style>
+      :root {
+        --ink-band: oklch(21% 0.05 262);
+        --ink-band-2: oklch(26% 0.06 260);
+        --on-ink: oklch(97% 0.008 240);
+        --on-ink-muted: oklch(84% 0.025 245);
+        --rule-ink: oklch(100% 0 0 / 0.14);
+        --accent: oklch(52% 0.16 240);
+        --accent-strong: oklch(45% 0.17 240);
+        --accent-bright: oklch(76% 0.13 235);
+        --ink: oklch(24% 0.04 260);
+        --ink-subtle: oklch(54% 0.015 260);
+        --paper: oklch(100% 0 0);
+        --line: oklch(84% 0.03 245);
+        --tint: oklch(95.5% 0.022 240);
+        --tint-2: oklch(89% 0.045 240);
+        --tint-3: oklch(80% 0.08 240);
+        --success: oklch(52% 0.14 155);
+        --whatsapp: oklch(62% 0.17 152);
+        --warning: oklch(72% 0.14 75);
+        --danger: oklch(58% 0.2 27);
+        --display: 'Poppins', system-ui, sans-serif;
+        --body: 'Inter', system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: var(--ink-band);
+      }
+      #stage {
+        position: relative;
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        font-family: var(--body);
+        color: var(--on-ink);
+        background:
+          radial-gradient(ellipse 60% 55% at 100% 0%, oklch(45% 0.17 240 / 0.45), transparent 70%),
+          radial-gradient(ellipse 50% 50% at 0% 100%, oklch(45% 0.17 240 / 0.25), transparent 70%),
+          var(--ink-band);
+      }
+      #dots {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(oklch(100% 0 0 / 0.07) 1.5px, transparent 1.5px);
+        background-size: 32px 32px;
+      }
+      .abs {
+        position: absolute;
+      }
+      .card {
+        border-radius: 18px;
+        background: var(--paper);
+        color: var(--ink);
+        box-shadow: 0 24px 60px oklch(0% 0 0 / 0.4);
+        overflow: hidden;
+      }
+      .card-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        font: 600 15px var(--display);
+        border-bottom: 1px solid var(--line);
+      }
+      .badge {
+        margin-left: auto;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font: 700 12px var(--body);
+        color: white;
+        background: var(--danger);
+      }
+      .badge.warn {
+        background: var(--warning);
+        color: var(--ink);
+      }
+
+      /* Chaos 1: chat */
+      #chat {
+        left: 96px;
+        top: 150px;
+        width: 340px;
+      }
+      #chat .body {
+        display: grid;
+        gap: 8px;
+        padding: 14px 16px 18px;
+        background: oklch(96% 0.02 150);
+      }
+      .bubble {
+        max-width: 82%;
+        padding: 8px 12px;
+        border-radius: 12px;
+        font: 500 14px/1.35 var(--body);
+        background: white;
+      }
+      .bubble.out {
+        justify-self: end;
+        background: oklch(90% 0.08 150);
+      }
+      .wa-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--whatsapp);
+      }
+
+      /* Chaos 2: sheet */
+      #sheet {
+        left: 476px;
+        top: 86px;
+        width: 350px;
+      }
+      #sheet table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      #sheet td {
+        height: 30px;
+        border: 1px solid var(--line);
+        padding: 0 8px;
+      }
+      #sheet td i {
+        display: block;
+        height: 7px;
+        border-radius: 4px;
+        background: var(--tint-2);
+      }
+      #sheet td.bad {
+        background: oklch(72% 0.14 75 / 0.28);
+      }
+      #sheet td.bad i {
+        background: var(--warning);
+      }
+      #sheet tr:first-child td {
+        background: var(--tint);
+      }
+
+      /* Chaos 3: old site */
+      #oldsite {
+        left: 850px;
+        top: 270px;
+        width: 330px;
+      }
+      #oldsite .body {
+        display: grid;
+        gap: 10px;
+        padding: 16px;
+        filter: grayscale(1);
+      }
+      #oldsite .bar {
+        height: 12px;
+        border-radius: 6px;
+        background: oklch(82% 0.01 250);
+      }
+      #oldsite .img {
+        height: 64px;
+        border-radius: 8px;
+        background: oklch(90% 0.01 250);
+      }
+      #oldsite .stale {
+        position: absolute;
+        right: 14px;
+        bottom: 14px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font: 700 12px var(--body);
+        background: var(--ink);
+        color: white;
+      }
+
+      /* Orbit */
+      #orbit {
+        left: 360px;
+        top: 22px;
+        width: 560px;
+        height: 560px;
+      }
+      #orbit svg.rings {
+        position: absolute;
+        inset: 0;
+      }
+      #core {
+        left: 200px;
+        top: 200px;
+        display: flex;
+        width: 160px;
+        height: 160px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border-radius: 50%;
+        background: var(--paper);
+        color: var(--ink);
+        font: 700 17px var(--display);
+        box-shadow:
+          0 0 0 12px oklch(100% 0 0 / 0.1),
+          0 0 80px oklch(76% 0.13 235 / 0.55);
+      }
+      #core svg {
+        width: 50px;
+        height: 50px;
+        color: var(--accent);
+      }
+      .sat {
+        width: 176px;
+        padding: 9px 9px 8px;
+        border-radius: 16px;
+        background: var(--paper);
+        color: var(--ink);
+        box-shadow: 0 18px 44px oklch(0% 0 0 / 0.4);
+        text-align: center;
+        font: 600 15px var(--display);
+      }
+      .sat svg {
+        display: block;
+        width: 100%;
+        margin-bottom: 5px;
+      }
+      #sat-web {
+        left: 330px;
+        top: 50px;
+      }
+      #sat-app {
+        left: 330px;
+        top: 352px;
+      }
+      #sat-store {
+        left: 54px;
+        top: 352px;
+      }
+      #sat-auto {
+        left: 54px;
+        top: 50px;
+      }
+      #spinner {
+        left: 0;
+        top: 0;
+        width: 560px;
+        height: 560px;
+      }
+      #spinner span {
+        position: absolute;
+        left: 270px;
+        top: 38px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--accent-bright);
+        box-shadow: 0 0 0 7px oklch(76% 0.13 235 / 0.25);
+      }
+
+      /* Promise */
+      #promise {
+        left: 650px;
+        top: 138px;
+        width: 560px;
+      }
+      #promise h2 {
+        font: 700 46px/1.12 var(--display);
+        letter-spacing: -0.02em;
+      }
+      #promise h2 em {
+        font-style: normal;
+        color: var(--accent-bright);
+      }
+      #promise ul {
+        display: grid;
+        gap: 14px;
+        margin-top: 30px;
+        padding: 0;
+        list-style: none;
+      }
+      #promise li {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font: 600 24px var(--body);
+      }
+      #promise li span {
+        display: flex;
+        width: 36px;
+        height: 36px;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: var(--accent-bright);
+        color: var(--ink-band);
+      }
+      #brand {
+        left: 650px;
+        top: 486px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      #brand img {
+        width: 64px;
+        height: 64px;
+      }
+      #brand b {
+        display: block;
+        font: 700 30px var(--display);
+      }
+      #brand small {
+        display: block;
+        font: 600 19px var(--body);
+        color: var(--accent-bright);
+      }
+
+      /* Captions */
+      .caption {
+        left: 50%;
+        bottom: 44px;
+        width: max-content;
+        max-width: 1120px;
+        translate: -50% 0;
+        padding: 14px 28px;
+        border: 1px solid var(--rule-ink);
+        border-radius: 999px;
+        background: oklch(16% 0.04 262 / 0.82);
+        font: 600 25px/1.3 var(--body);
+        text-align: center;
+        color: var(--on-ink);
+      }
+      #fade {
+        inset: 0;
+        background: var(--ink-band);
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div id="dots"></div>
+
+      <!-- 1. The patchwork -->
+      <div class="abs" id="chat-pos">
+        <div class="abs card" id="chat">
+          <div class="card-head"><span class="wa-dot"></span>Orders<span class="badge">14 unread</span></div>
+          <div class="body">
+            <div class="bubble">Do you have 2 blue sapphires?</div>
+            <div class="bubble out">Yes, I will send the price</div>
+            <div class="bubble">Did you get my order??</div>
+          </div>
+        </div>
+      </div>
+      <div class="abs" id="sheet-pos">
+        <div class="abs card" id="sheet">
+          <div class="card-head">stock_final_v3 (2).xlsx<span class="badge warn">2 copies</span></div>
+          <table>
+            <tr><td><i style="width:60%"></i></td><td><i style="width:50%"></i></td><td><i style="width:70%"></i></td></tr>
+            <tr><td><i style="width:80%"></i></td><td class="bad"><i style="width:60%"></i></td><td><i style="width:40%"></i></td></tr>
+            <tr><td><i style="width:50%"></i></td><td><i style="width:70%"></i></td><td><i style="width:55%"></i></td></tr>
+            <tr><td class="bad"><i style="width:65%"></i></td><td><i style="width:45%"></i></td><td><i style="width:60%"></i></td></tr>
+            <tr><td><i style="width:70%"></i></td><td><i style="width:55%"></i></td><td class="bad"><i style="width:50%"></i></td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="abs" id="oldsite-pos">
+        <div class="abs card" id="oldsite">
+          <div class="card-head">yourbusiness.lk</div>
+          <div class="body">
+            <div class="bar" style="width:70%"></div>
+            <div class="img"></div>
+            <div class="bar" style="width:90%"></div>
+            <div class="bar" style="width:55%"></div>
+          </div>
+          <div class="stale">Last updated 2019</div>
+        </div>
+      </div>
+
+      <!-- 2 and 3. The orbit -->
+      <div class="abs" id="orbit">
+        <svg class="rings" viewBox="0 0 560 560">
+          <circle id="ring-outer" cx="280" cy="280" r="232" fill="none" stroke="oklch(76% 0.13 235 / 0.55)" stroke-width="2" stroke-dasharray="3 11" stroke-linecap="round" />
+          <circle id="ring-inner" cx="280" cy="280" r="132" fill="none" stroke="oklch(100% 0 0 / 0.22)" stroke-width="2" pathLength="1" stroke-dasharray="1" />
+        </svg>
+        <div class="abs" id="spinner"><span></span></div>
+
+        <div class="abs sat" id="sat-web">
+          <svg viewBox="0 0 120 72"><rect x="1" y="1" width="118" height="70" rx="7" fill="#fff" stroke="var(--line)"/><path d="M1 15h118" stroke="var(--line)"/><circle cx="9" cy="8" r="2" fill="var(--tint-3)"/><circle cx="16" cy="8" r="2" fill="var(--tint-2)"/><circle cx="23" cy="8" r="2" fill="var(--tint-2)"/><rect x="10" y="25" width="46" height="6" rx="3" fill="var(--ink)"/><rect x="10" y="35" width="34" height="6" rx="3" fill="var(--ink)"/><rect x="10" y="47" width="40" height="3" rx="1.5" fill="var(--tint-2)"/><rect x="10" y="56" width="26" height="9" rx="4.5" fill="var(--accent)"/><rect x="66" y="23" width="44" height="42" rx="5" fill="var(--tint)"/><circle cx="98" cy="33" r="4" fill="var(--tint-3)"/><path d="M66 60l13-14 9 9 7-6 15 13v3H66z" fill="var(--tint-2)"/></svg>
+          Website
+        </div>
+        <div class="abs sat" id="sat-app">
+          <svg viewBox="0 0 120 72"><rect x="41" y="1" width="38" height="70" rx="8" fill="var(--ink)"/><rect x="44" y="4" width="32" height="64" rx="5.5" fill="#fff"/><rect x="54" y="6.5" width="12" height="3" rx="1.5" fill="var(--ink)"/><rect x="48" y="15" width="24" height="15" rx="4" fill="var(--accent)"/><rect x="51" y="19" width="12" height="2.5" rx="1.25" fill="#fff"/><rect x="48" y="34" width="24" height="8" rx="3" fill="var(--tint)"/><rect x="48" y="45" width="24" height="8" rx="3" fill="var(--tint)"/><circle cx="53" cy="62" r="2" fill="var(--accent)"/><circle cx="60" cy="62" r="2" fill="var(--tint-2)"/><circle cx="67" cy="62" r="2" fill="var(--tint-2)"/><rect x="84" y="12" width="34" height="16" rx="5" fill="#fff" stroke="var(--line)"/><circle cx="91" cy="20" r="3" fill="var(--success)"/><rect x="97" y="17" width="16" height="2.5" rx="1.25" fill="var(--ink)"/><rect x="97" y="21.5" width="11" height="2" rx="1" fill="var(--tint-2)"/></svg>
+          Mobile app
+        </div>
+        <div class="abs sat" id="sat-store">
+          <svg viewBox="0 0 120 72"><rect x="4" y="4" width="50" height="64" rx="7" fill="#fff" stroke="var(--line)"/><rect x="9" y="9" width="40" height="30" rx="4" fill="var(--tint)"/><path d="M29 15l9 8-9 11-9-11z" fill="var(--accent)"/><path d="M20 23h18l-9 11z" fill="var(--accent-strong)"/><rect x="9" y="44" width="28" height="4" rx="2" fill="var(--ink)"/><rect x="9" y="54" width="40" height="9" rx="4.5" fill="var(--accent)"/><rect x="72" y="16" width="44" height="40" rx="7" fill="#fff" stroke="var(--line)"/><rect x="78" y="23" width="22" height="3.5" rx="1.75" fill="var(--ink)"/><rect x="78" y="31" width="32" height="2.5" rx="1.25" fill="var(--tint-2)"/><rect x="78" y="37" width="26" height="2.5" rx="1.25" fill="var(--tint-2)"/><circle cx="84" cy="48" r="4.5" fill="var(--success)"/><path d="M81.8 48l1.6 1.6 3-3.2" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="92" y="46" width="16" height="4" rx="2" fill="var(--success)" opacity=".35"/></svg>
+          Online store
+        </div>
+        <div class="abs sat" id="sat-auto">
+          <svg viewBox="0 0 120 72"><rect x="1" y="1" width="118" height="70" rx="7" fill="#fff" stroke="var(--line)"/><rect x="9" y="9" width="30" height="16" rx="4" fill="var(--tint)"/><rect x="13" y="13" width="14" height="3" rx="1.5" fill="var(--ink)"/><rect x="44" y="9" width="30" height="16" rx="4" fill="var(--tint)"/><rect x="48" y="13" width="14" height="3" rx="1.5" fill="var(--ink)"/><rect x="79" y="9" width="32" height="16" rx="4" fill="var(--accent)"/><rect x="83" y="13" width="14" height="3" rx="1.5" fill="#fff"/><rect x="11" y="48" width="7" height="14" rx="2" fill="var(--tint-2)"/><rect x="22" y="41" width="7" height="21" rx="2" fill="var(--tint-3)"/><rect x="33" y="45" width="7" height="17" rx="2" fill="var(--tint-2)"/><rect x="44" y="35" width="7" height="27" rx="2" fill="var(--accent)"/><circle cx="67" cy="39" r="4" fill="var(--success)"/><rect x="75" y="37.5" width="34" height="3" rx="1.5" fill="var(--tint-2)"/><circle cx="67" cy="54" r="4" fill="var(--success)"/><rect x="75" y="52.5" width="26" height="3" rx="1.5" fill="var(--tint-2)"/></svg>
+          Automation
+        </div>
+
+        <div class="abs" id="core">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></svg>
+          Your business
+        </div>
+      </div>
+
+      <!-- 4. The promise -->
+      <div class="abs" id="promise">
+        <h2>Fixed price.<br /><em>Agreed in writing.</em></h2>
+        <ul>
+          <li><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Built by the founders</li>
+          <li><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>You review every milestone</li>
+          <li><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Launch, training, and support</li>
+        </ul>
+      </div>
+      <div class="abs" id="brand">
+        <img src="../../public/brand/orbitra-mark.webp" alt="" />
+        <div><b>Orbitra Tech</b><small>orbitratech.net</small></div>
+      </div>
+
+      <div class="abs caption" id="cap-1">Orders in WhatsApp. Stock in a spreadsheet. A website nobody updates.</div>
+      <div class="abs caption" id="cap-2">Orbitra Tech puts your business at the centre.</div>
+      <div class="abs caption" id="cap-3">A website, a mobile app, an online store, and automation,<br />built around how you work.</div>
+      <div class="abs caption" id="cap-4">Fixed price, agreed in writing. Built by the founders.</div>
+
+      <div class="abs" id="fade"></div>
+    </div>
+
+    <script>
+      const DURATION = 24;
+      const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
+      const IN = 'cubic-bezier(0.55, 0, 1, 0.45)';
+      const INOUT = 'cubic-bezier(0.45, 0, 0.55, 1)';
+
+      // One timeline per element: [[seconds, { ...css, easing? }], ...]. The
+      // first and last frames hold to the start and end of the film.
+      function timeline(selector, frames) {
+        const element = document.querySelector(selector);
+        const keyframes = [];
+        if (frames[0][0] > 0) keyframes.push({ offset: 0, ...frames[0][1] });
+        for (const [seconds, props] of frames) keyframes.push({ offset: seconds / DURATION, ...props });
+        const last = frames[frames.length - 1];
+        if (last[0] < DURATION) keyframes.push({ offset: 1, ...last[1], easing: 'linear' });
+        element.animate(keyframes, { duration: DURATION * 1000, fill: 'both', iterations: Infinity });
+      }
+
+      const hidden = { opacity: 0 };
+      const shown = { opacity: 1 };
+
+      // 1. The patchwork: three cards pop in, wobble, then fall into the centre.
+      function chaos(id, at, tilt, dx, dy) {
+        timeline(`#${id}-pos`, [
+          [at, { opacity: 0, transform: 'translate(0px, 40px) scale(0.8)', easing: OUT }],
+          [at + 0.7, { opacity: 1, transform: 'translate(0px, 0px) scale(1)', easing: 'linear' }],
+          [6.2, { opacity: 1, transform: 'translate(0px, 0px) scale(1)', easing: IN }],
+          [7.3, { opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(0.12)` }],
+        ]);
+        timeline(`#${id}`, [
+          [0, { transform: `rotate(${tilt}deg) translateY(0px)`, easing: INOUT }],
+          [1.6, { transform: `rotate(${tilt + 2.2}deg) translateY(-8px)`, easing: INOUT }],
+          [3.2, { transform: `rotate(${tilt - 1.6}deg) translateY(5px)`, easing: INOUT }],
+          [4.8, { transform: `rotate(${tilt + 1.4}deg) translateY(-6px)`, easing: INOUT }],
+          [6.4, { transform: `rotate(${tilt}deg) translateY(0px)` }],
+        ]);
+      }
+      chaos('chat', 0.3, -6, 374, 40);
+      chaos('sheet', 0.9, 4, -10, 110);
+      chaos('oldsite', 1.5, -3, -374, -70);
+
+      // 2. The business lands at the centre and the orbit draws around it.
+      timeline('#core', [
+        [6.9, { opacity: 0, transform: 'scale(0.2)', easing: OUT }],
+        [7.9, { opacity: 1, transform: 'scale(1.08)', easing: INOUT }],
+        [8.3, { opacity: 1, transform: 'scale(1)' }],
+      ]);
+      timeline('#ring-inner', [
+        [7.6, { strokeDashoffset: 1, easing: INOUT }],
+        [9.0, { strokeDashoffset: 0 }],
+      ]);
+      timeline('#ring-outer', [
+        [8.2, { opacity: 0, transform: 'scale(0.8)', transformOrigin: '280px 280px', easing: OUT }],
+        [9.6, { opacity: 1, transform: 'scale(1)', transformOrigin: '280px 280px' }],
+      ]);
+      timeline('#spinner', [
+        [8.6, { opacity: 0, transform: 'rotate(0deg)' }],
+        [9.2, { opacity: 1, transform: 'rotate(14deg)' }],
+        [24, { opacity: 1, transform: 'rotate(370deg)' }],
+      ]);
+
+      // 3. The four things Orbitra builds take their places.
+      const sats = [
+        ['#sat-web', 11.0, -10],
+        ['#sat-app', 11.9, 8],
+        ['#sat-store', 12.8, -8],
+        ['#sat-auto', 13.7, 10],
+      ];
+      for (const [selector, at, drift] of sats) {
+        timeline(selector, [
+          [at, { opacity: 0, transform: 'translateY(24px) scale(0.6)', easing: OUT }],
+          [at + 0.8, { opacity: 1, transform: 'translateY(0px) scale(1)', easing: INOUT }],
+          [at + 3.5, { opacity: 1, transform: `translateY(${drift}px) scale(1)`, easing: INOUT }],
+          [at + 6.5, { opacity: 1, transform: 'translateY(0px) scale(1)', easing: INOUT }],
+          [24, { opacity: 1, transform: `translateY(${drift / 2}px) scale(1)` }],
+        ]);
+      }
+
+      // 4. The orbit steps aside for the promise.
+      timeline('#orbit', [
+        [18.1, { transform: 'translate(0px, 0px) scale(1)', easing: INOUT }],
+        [19.2, { transform: 'translate(-318px, -6px) scale(0.78)' }],
+      ]);
+      timeline('#promise h2', [
+        [18.8, { opacity: 0, transform: 'translateY(24px)', easing: OUT }],
+        [19.6, { opacity: 1, transform: 'translateY(0px)' }],
+      ]);
+      [19.7, 20.3, 20.9].forEach((at, index) =>
+        timeline(`#promise li:nth-child(${index + 1})`, [
+          [at, { opacity: 0, transform: 'translateX(-24px)', easing: OUT }],
+          [at + 0.6, { opacity: 1, transform: 'translateX(0px)' }],
+        ]),
+      );
+      timeline('#brand', [
+        [21.5, { opacity: 0, transform: 'translateY(18px)', easing: OUT }],
+        [22.2, { opacity: 1, transform: 'translateY(0px)' }],
+      ]);
+
+      // Captions.
+      function caption(id, from, to) {
+        timeline(id, [
+          [from, { opacity: 0, transform: 'translateY(14px)', easing: OUT }],
+          [from + 0.5, { opacity: 1, transform: 'translateY(0px)' }],
+          [to - 0.4, { opacity: 1, transform: 'translateY(0px)', easing: IN }],
+          [to, { opacity: 0, transform: 'translateY(-8px)' }],
+        ]);
+      }
+      caption('#cap-1', 0.5, 6.4);
+      caption('#cap-2', 7.0, 10.8);
+      caption('#cap-3', 11.1, 18.0);
+      caption('#cap-4', 18.5, 23.2);
+
+      // Fade to the background at the end so the loop has no jump.
+      timeline('#fade', [
+        [0, { opacity: 1 }],
+        [0.5, { opacity: 0 }],
+        [23.2, { opacity: 0, easing: INOUT }],
+        [23.9, { opacity: 1 }],
+      ]);
+
+      // Frame capture and preview freeze.
+      window.seek = (seconds) => {
+        for (const animation of document.getAnimations()) {
+          animation.pause();
+          animation.currentTime = seconds * 1000;
+        }
+      };
+      window.DURATION = DURATION;
+      const freeze = new URLSearchParams(location.search).get('t');
+      if (freeze !== null) window.seek(Number(freeze));
+    </script>
+  </body>
+</html>

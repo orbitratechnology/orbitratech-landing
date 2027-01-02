@@ -63,6 +63,8 @@ Open [http://localhost:3000](http://localhost:3000) for the site and [http://loc
 | `bun run start` | Run production server |
 | `bun run test` | Markdown coverage check and unit tests for agent-facing endpoints |
 | `bun run check:agents <url>` | Check every machine-readable endpoint on a running site |
+| `node scripts/render-story-video.mjs` | Re-render the homepage story film into `public/video` (needs Playwright and ffmpeg) |
+| `node scripts/render-og.mjs` | Re-render the social cards into `public/og` (needs Playwright) |
 | `bun run migrate` | Run Payload migrations |
 | `bun run migrate:create` | Generate a new Payload migration |
 | `bun run migrate:media-s3` | Upload local `/media` files to Supabase Storage (one-time) |

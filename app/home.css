@@ -1,0 +1,618 @@
+/* Homepage and service-page sections, and the illustrations they share.
+ * Imported by globals.css. Motion is opt-in: every animation sits inside
+ * `prefers-reduced-motion: no-preference`, and the resting state of each rule
+ * is the finished state, so nothing is hidden when animation does not run. */
+
+/* ------------------------------------------------------------------ */
+/* Hero                                                                */
+/* ------------------------------------------------------------------ */
+
+.hero-stage {
+  background:
+    radial-gradient(ellipse 55% 60% at 88% 42%, var(--color-surface-tint), transparent 70%),
+    radial-gradient(ellipse 45% 45% at 0% 0%, oklch(96% 0.03 235 / 0.8), transparent 70%),
+    var(--color-paper);
+}
+
+/* Orbit scene (components/illustrations/OrbitScene.tsx). Sizes are container
+ * units so the whole scene scales with its width. */
+.orbit-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.orbit-scene {
+  position: relative;
+  aspect-ratio: 1;
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+.orbit-rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.orbit-arm {
+  --dur: 90s;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  rotate: calc(var(--phase) * 1turn);
+}
+
+.orbit-arm--inner {
+  --dur: 28s;
+}
+
+.orbit-sat {
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  width: 29cqi;
+  translate: -50% -50%;
+  rotate: calc(var(--phase) * -1turn);
+}
+
+.orbit-card {
+  display: grid;
+  gap: 1.1cqi;
+  padding: 1.5cqi 1.5cqi 1.3cqi;
+  border: 1px solid var(--color-rule);
+  border-radius: 3cqi;
+  background: var(--color-paper-2);
+  box-shadow:
+    0 1px 2px var(--color-shadow-soft),
+    0 12px 30px var(--color-shadow);
+}
+
+.orbit-card svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.orbit-card__label {
+  font-family: var(--font-display);
+  font-size: clamp(0.625rem, 2.5cqi, 0.8125rem);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--color-ink);
+}
+
+.orbit-dot {
+  position: absolute;
+  top: 29%;
+  left: 50%;
+  width: 3.4cqi;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 1cqi var(--color-accent-muted);
+}
+
+.orbit-dot--small {
+  width: 2cqi;
+  background: var(--il-tint-3);
+  box-shadow: none;
+}
+
+.orbit-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  width: 26cqi;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqi;
+  border: 1px solid var(--color-rule);
+  border-radius: 50%;
+  background: var(--color-paper-2);
+  box-shadow:
+    0 0 0 1.6cqi oklch(100% 0 0 / 0.6),
+    0 16px 40px var(--color-shadow-accent);
+  font-family: var(--font-display);
+  font-size: clamp(0.625rem, 2.5cqi, 0.8125rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--color-ink);
+}
+
+.orbit-core svg {
+  width: 8cqi;
+  height: 8cqi;
+  color: var(--color-accent);
+}
+
+.orbit-toggle {
+  display: none;
+}
+
+@keyframes orbit-arm {
+  to {
+    rotate: calc(var(--phase) * 1turn + 1turn);
+  }
+}
+
+@keyframes orbit-sat {
+  to {
+    rotate: calc(var(--phase) * -1turn - 1turn);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-arm {
+    animation: orbit-arm var(--dur) linear infinite;
+  }
+
+  .orbit-sat {
+    animation: orbit-sat var(--dur) linear infinite;
+  }
+
+  .orbit-wrap:has(.orbit-toggle input:checked) :is(.orbit-arm, .orbit-sat) {
+    animation-play-state: paused;
+  }
+
+  /* The pause control only exists while something is moving. */
+  .orbit-toggle {
+    display: flex;
+    width: fit-content;
+    min-height: 2.75rem;
+    margin: 0.25rem auto 0;
+    padding-inline: 0.875rem;
+    align-items: center;
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-ink-subtle);
+    cursor: pointer;
+    transition: color var(--dur-fast);
+  }
+
+  .orbit-toggle:hover {
+    color: var(--color-ink);
+  }
+
+  .orbit-toggle:has(input:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .orbit-toggle__play,
+  .orbit-toggle:has(input:checked) .orbit-toggle__pause {
+    display: none;
+  }
+
+  .orbit-toggle:has(input:checked) .orbit-toggle__play {
+    display: inline;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Illustrations (components/illustrations/ServiceScenes.tsx)           */
+/* ------------------------------------------------------------------ */
+
+.service-scene {
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse 70% 80% at 70% 20%, oklch(100% 0 0 / 0.9), transparent 70%),
+    var(--color-surface-tint);
+}
+
+.service-scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.il-text {
+  font-family: var(--font-body);
+  font-weight: 500;
+  fill: var(--color-ink);
+}
+
+.il-text--strong {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.il-text--muted {
+  fill: var(--color-ink-subtle);
+}
+
+.il-text--inverse {
+  font-family: var(--font-display);
+  font-weight: 600;
+  fill: var(--il-paper);
+}
+
+.il-shadow {
+  filter: drop-shadow(0 6px 10px oklch(24% 0.04 260 / 0.1));
+}
+
+.il-rise,
+.il-pop,
+.il-float {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes il-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@keyframes il-pop {
+  from {
+    opacity: 0;
+    scale: 0.82;
+  }
+}
+
+@keyframes il-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.il-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .il-float {
+    transition: translate var(--dur-slow) var(--ease-out);
+  }
+
+  .scene-host:hover .il-float {
+    translate: 0 -5px;
+  }
+
+  /* Parts assemble in `--i` order while the host scrolls into view. */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .scene-host {
+      view-timeline: --scene block;
+    }
+
+    .scene-host :is(.il-rise, .il-pop, .il-draw) {
+      animation: il-rise linear both;
+      animation-timeline: --scene;
+      animation-range:
+        entry calc(15% + var(--i, 0) * 11%)
+        entry calc(60% + var(--i, 0) * 11%);
+    }
+
+    .scene-host .il-pop {
+      animation-name: il-pop;
+    }
+
+    .scene-host .il-draw {
+      animation-name: il-draw;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Story: the one ink band                                             */
+/* ------------------------------------------------------------------ */
+
+.ink-band {
+  background:
+    radial-gradient(ellipse 60% 55% at 100% 0%, oklch(45% 0.17 240 / 0.4), transparent 70%),
+    radial-gradient(ellipse 50% 50% at 0% 100%, oklch(45% 0.17 240 / 0.22), transparent 70%),
+    var(--color-ink-band);
+  color: var(--color-on-ink);
+}
+
+.section-eyebrow.section-eyebrow--ink {
+  color: var(--color-accent-bright);
+}
+
+/* The "before" items sit slightly askew: the patchwork the story describes. */
+.story-before > :nth-child(1) {
+  rotate: -1.2deg;
+}
+
+.story-before > :nth-child(2) {
+  rotate: 0.9deg;
+  translate: 0.4rem 0;
+}
+
+.story-before > :nth-child(3) {
+  rotate: -0.6deg;
+  translate: -0.2rem 0;
+}
+
+/* Native controls on a dark player. */
+.story-video {
+  aspect-ratio: 16 / 9;
+  color-scheme: dark;
+}
+
+/* ------------------------------------------------------------------ */
+/* How it works: the timeline                                          */
+/* ------------------------------------------------------------------ */
+
+.timeline {
+  --node: 2.75rem;
+  position: relative;
+  display: grid;
+  gap: 1rem;
+}
+
+.timeline::before,
+.timeline::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--node) / 2);
+  bottom: calc(var(--node) / 2);
+  left: calc(var(--node) / 2 - 1px);
+  width: 2px;
+  border-radius: 1px;
+  background: var(--color-rule);
+}
+
+.timeline::after {
+  background: var(--color-accent);
+  transform-origin: top;
+}
+
+.timeline-step {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: var(--node) minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: start;
+}
+
+.timeline-node {
+  display: flex;
+  width: var(--node);
+  height: var(--node);
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-paper-2);
+  box-shadow: 0 0 0 4px var(--color-paper-2);
+}
+
+@media (min-width: 768px) {
+  .timeline {
+    --node: 3.25rem;
+    gap: 1.25rem;
+  }
+
+  .timeline-step {
+    gap: 1.25rem;
+  }
+}
+
+@keyframes timeline-fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes timeline-node-off {
+  from {
+    border-color: var(--color-rule);
+    background: var(--color-paper-2);
+    color: var(--color-ink-subtle);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .timeline {
+      view-timeline: --timeline block;
+    }
+
+    .timeline::after {
+      animation: timeline-fill linear both;
+      animation-timeline: --timeline;
+      animation-range: cover 22% cover 62%;
+    }
+
+    .timeline-step {
+      view-timeline: --timeline-step block;
+    }
+
+    .timeline-node {
+      animation: timeline-node-off linear both;
+      animation-timeline: --timeline-step;
+      animation-range: cover 30% cover 38%;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Stack: logo tiles                                                   */
+/* ------------------------------------------------------------------ */
+
+.logo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.logo-tile {
+  display: flex;
+  height: 4.25rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1rem;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-paper-2);
+  transition:
+    border-color var(--dur-base),
+    box-shadow var(--dur-base),
+    translate var(--dur-base) var(--ease-out);
+}
+
+.logo-tile:hover {
+  border-color: var(--il-tint-3);
+  box-shadow: 0 8px 20px var(--color-shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .logo-tile:hover {
+    translate: 0 -2px;
+  }
+}
+
+@media (max-width: 479px) {
+  .logo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* About: dividers between the four facts                              */
+/* ------------------------------------------------------------------ */
+
+@media (min-width: 640px) {
+  .about-fact:nth-child(even) {
+    border-inline-start: 1px solid var(--color-rule);
+  }
+
+  .about-fact:nth-child(n + 3) {
+    border-block-start: 1px solid var(--color-rule);
+  }
+}
+
+@media (min-width: 1024px) {
+  .about-fact:nth-child(n + 2) {
+    border-inline-start: 1px solid var(--color-rule);
+  }
+
+  .about-fact:nth-child(n + 3) {
+    border-block-start: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Contact                                                             */
+/* ------------------------------------------------------------------ */
+
+.contact-stage {
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 0%, var(--color-surface-tint), transparent 70%),
+    var(--color-paper);
+}
+
+/* ------------------------------------------------------------------ */
+/* Phone action bar (components/MobileCtaBar.tsx)                       */
+/* ------------------------------------------------------------------ */
+
+.mobile-cta-bar {
+  display: none;
+}
+
+@keyframes mobile-cta-in {
+  from {
+    visibility: hidden;
+    translate: 0 130%;
+  }
+}
+
+@keyframes mobile-cta-out {
+  to {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    /* Lets the bar, which sits outside <main>, follow the contact section. */
+    body:has(.mobile-cta-bar) {
+      timeline-scope: --contact;
+    }
+
+    #contact {
+      view-timeline: --contact block;
+    }
+
+    .mobile-cta-bar {
+      position: fixed;
+      inset-inline: 0.75rem;
+      bottom: max(0.75rem, env(safe-area-inset-bottom));
+      z-index: 60;
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      border: 1px solid var(--color-rule);
+      border-radius: var(--radius-full);
+      background: color-mix(in oklch, var(--color-paper-2) 88%, transparent);
+      box-shadow: 0 10px 32px var(--color-shadow);
+      backdrop-filter: blur(12px) saturate(1.4);
+      animation:
+        mobile-cta-in linear both,
+        mobile-cta-out linear both;
+      animation-timeline: scroll(root), --contact;
+      animation-range:
+        32rem 38rem,
+        entry 0% entry 35%;
+    }
+
+    /* The consent banner uses the same corner; it goes first. */
+    :root:has(.cookie-consent) .mobile-cta-bar {
+      display: none;
+    }
+  }
+}
+
+@media print {
+  .mobile-cta-bar {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Products: store graphics beside the released product                */
+/* ------------------------------------------------------------------ */
+
+.product-screen {
+  position: absolute;
+  top: 18%;
+  width: 40%;
+  height: auto;
+  border-radius: 0.875rem;
+  box-shadow: 0 20px 50px oklch(0% 0 0 / 0.55);
+}
+
+.product-screen[data-slot='0'] {
+  left: 3%;
+  opacity: 0.85;
+}
+
+.product-screen[data-slot='1'] {
+  top: 8%;
+  left: 27%;
+  z-index: 1;
+  width: 46%;
+}
+
+.product-screen[data-slot='2'] {
+  right: 3%;
+  opacity: 0.85;
+}

@@ -1,4 +1,4 @@
-# DESIGN.md - Orbitra Tech product pages
+# DESIGN.md - Orbitra Tech
 
 ## Context (from discovery)
 
@@ -13,6 +13,17 @@
 - References: admire Stripe and Linear for hierarchy and product-first explanation; avoid generic SaaS hero templates, stock imagery, and decorative dashboards
 - Mode: light | Density: airy with balanced detail
 - Constraints: Next.js App Router, RSC-first pages, client animation only in leaf components, WCAG 2.2 AA, no fabricated metrics or product claims
+
+## Homepage and service pages (2027-01)
+
+- Single-minded proposition: your business at the centre, software built around it.
+- Signature move: the orbit, taken from the logo. The hero shows "Your business" at the centre with the four things Orbitra builds (website, mobile app, online store, automation) in orbit (`components/illustrations/OrbitScene.tsx`). The same idea carries the story film and the social cards.
+- Story order: hero, why Orbitra exists (before and after, film, mission, vision), services, client work, products, how it works and pricing, what we connect and build on, about, FAQ, contact. `lib/md/renderers/home.ts` mirrors it.
+- Ink band: one dark section per page (`.ink-band`, the story on the homepage and the closing call to action on service pages). Text on it uses the `--color-on-ink*` tokens and `--color-accent-bright`.
+- Illustrations: hand-built SVG in the brand palette (`--il-*` tokens), one scene per service (`components/illustrations/ServiceScenes.tsx`). No stock animation or clip-art. Sample figures inside an illustration are interface placeholders, never claims.
+- Motion: CSS only on these pages. Scroll-driven reveals and scene assembly (`animation-timeline: view()`), the timeline fill, and hover lifts. The hero orbit is the one thing that moves on its own, so it has a pause control. All of it is inside `prefers-reduced-motion: no-preference`, and every resting state is the finished state.
+- Generated media: the story film (`public/video`, built by `scripts/render-story-video.mjs` from `scripts/story-video/scene.html`) and the social cards (`public/og`, built by `scripts/render-og.mjs`). Re-render them when their copy changes.
+- Section copy lives in `lib/home-content.ts` (`SECTION_COPY`, `STORY`, `HOW_IT_WORKS_STEPS`) so the page and its markdown twin cannot drift.
 
 ## Aesthetic
 
@@ -134,5 +145,6 @@
 
 ## Changelog
 
+- 2027-01-02: homepage and service pages redesigned around the orbit idea. New hero scene, story band with film, mission and vision, per-service illustrations, merged process and pricing timeline, merged integrations section, founders moved into About, phone action bar, compact consent banner on phones. Removed the hero photo, the Lottie animations, the pinned services scroll, and the logo marquees.
 - 2026-10-31: unified buttons into one `.btn-*` system with softer shadows, inverse, ghost, icon, and link variants, and removed the hero glass outline button.
 - 2026-09-04: established the editorial utility direction for Worknet, GemFort, and Hermade detail pages and documented the product-specific diagram rule.

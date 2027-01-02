@@ -12,14 +12,15 @@ export const SITE_NAME = 'Orbitra Tech';
 
 /** Default 1200×630 social card for pages without their own image. */
 export const DEFAULT_OG_IMAGE = {
-  url: '/og-image.png',
+  url: '/og/home.png',
   width: 1200,
   height: 630,
   alt: 'Orbitra Tech: website and app development in Sri Lanka',
 };
 export const LEGAL_NAME = 'Orbitra Tech (Pvt) Ltd';
 export const SITE_DESCRIPTION =
-  'Websites, mobile apps, online stores, and business automation software for growing companies in Sri Lanka and worldwide. Fixed scope, agreed upfront.';
+  'Fixed-price websites, mobile apps, online stores, and business automation for growing companies in Sri Lanka and worldwide. Founder-led studio in Beruwala.';
+export const SITE_SLOGAN = 'Your business at the centre. Software built around it.';
 
 export const ADDRESS = {
   street: '198/3 Sheikh Jamaldeen Road',
@@ -29,15 +30,26 @@ export const ADDRESS = {
 } as const;
 export const ADDRESS_DISPLAY = `${ADDRESS.street}, ${ADDRESS.locality}, ${ADDRESS.country}`;
 
+// Orbitra's public profiles. The footer links and the JSON-LD `sameAs` both
+// read from here, so a profile is never listed in one place and not the other.
+export const SOCIAL_PROFILES = {
+  facebook: 'https://www.facebook.com/profile.php?id=61586622600161',
+  instagram: 'https://www.instagram.com/orbitratech',
+  linkedin: 'https://www.linkedin.com/company/orbitra-tech/',
+  github: 'https://github.com/orbitratechnology',
+} as const;
+
 export const SOCIAL_LINKS = [
+  SOCIAL_PROFILES.linkedin,
   'https://www.linkedin.com/in/orbitra-tech-org-7206523a6',
-  'https://www.facebook.com/profile.php?id=61586622600161',
-  'https://github.com/orbitratechnology',
+  SOCIAL_PROFILES.facebook,
+  SOCIAL_PROFILES.instagram,
+  SOCIAL_PROFILES.github,
 ];
 
 // Update when page content changes. A lastmod that changes on every request
 // is ignored by search engines, so keep these dates honest.
-export const CONTENT_UPDATED = new Date('2026-12-08');
+export const CONTENT_UPDATED = new Date('2027-01-02');
 export const DOCS_UPDATED = new Date('2026-12-27');
 export const LEGAL_UPDATED = new Date('2026-10-07');
 // GemFort Terms and Privacy Policy (app/gemfort/*); keep in step with their "Last updated" lines.

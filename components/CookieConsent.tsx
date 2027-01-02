@@ -74,7 +74,7 @@ export default function CookieConsent() {
         </p>
       </div>
       {/* Same style on both, so neither answer is pushed. */}
-      <div className='grid grid-cols-2 gap-3'>
+      <div className='cookie-consent__actions grid grid-cols-2 gap-3'>
         <button type='button' className='btn-cta btn-outline' onClick={() => choose(rejectAnalytics)}>
           Reject
         </button>
